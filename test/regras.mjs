@@ -1,12 +1,12 @@
 // Regras: casos certos na unha e centenas de partidas só de robôs, conferindo o dinheiro a cada jogada.
 import assert from 'node:assert';
-import { CASAS, CARTAS, HABEAS } from '../public/dados.js';
-import { novoJogo, age, robo, daVez, aluguel, patrimonio, grupoCheio, podeConstruir, INICIAL, xp, nivel, xpDoNivel, RODADAS } from '../public/regras.js';
+import { CASAS, CARTAS, HABEAS, BONECOS, PULO, tempoAnda } from '../public/dados.js';
+import { novoJogo, age, robo, daVez, aluguel, patrimonio, grupoCheio, podeConstruir, INICIAL, EXTRA, xp, nivel, xpDoNivel, RODADAS } from '../public/regras.js';
 import { casas, PERTO } from '../public/casario.js';
 casas.forEach((a, i) => casas.slice(0, i).forEach(b => assert.ok(a.cor !== b.cor || Math.hypot(a.x - b.x, a.z - b.z) >= PERTO, 'casas vizinhas da mesma cor')));
 const semente = n => () => { n = n + 0x6D2B79F5 | 0; let t = Math.imul(n ^ n >>> 15, 1 | n); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 2 ** 32; };
 const fila = (...d) => () => (d.shift() - .5) / 6;
-const mesa = (n = 4, o = {}) => novoJogo({ ...o, jogs: Array.from({ length: n }, (_, i) => ({ nome: 'J' + i, boneco: 'caju', robo: true, time: i % 2 })) }, o.rnd || semente(1));
+const mesa = (n = 4, o = {}) => { const s = novoJogo({ ...o, jogs: Array.from({ length: n }, (_, i) => ({ nome: 'J' + i, boneco: 'caju', robo: true, time: i % 2 })) }, o.rnd || semente(1)); for (const p of s.jog) p.grana = INICIAL; return s; }; // todos iguais: o extra por posição tem teste próprio
 const ok = (s, j, a, r) => { const x = age(s, j, a, r); assert.ok(!x.erro, x.erro); return x.ev; }, nao = (s, j, a, re) => assert.match(age(s, j, a, () => 0).erro || 'passou', re);
 
 assert.equal(CASAS.length, 40); assert.equal(CARTAS.length, 32); assert.match(CARTAS[HABEAS][0], /Habeas/); assert.match(CARTAS[31][0], /Detenção/);
@@ -75,6 +75,9 @@ for (const [modo, dupla, n] of [['completo', false, 4], ['completo', true, 4], [
 }
 // carros e pessoas: a volta da quadra fecha sem salto e nunca sai da pista
 { const { volta } = await import('../public/volta.js'), p = volta([-4.5, -1.45, 1.3, 4.5], .085, .1); let a = p.em(0); for (let i = 1; i <= 400; i++) { const b = p.em(p.L * i / 400); assert.ok(Math.hypot(b[0] - a[0], b[1] - a[1]) < p.L / 399 + 1e-6 && b[0] >= -4.416 && b[0] <= -1.534 && b[1] >= 1.384 && b[1] <= 4.416, 'volta ' + i); a = b; } }
+{ // quem joga depois começa com mais; e servidor e robô esperam o boneco chegar
+  const s = novoJogo({ modo: 'rapido', jogs: ['a', 'b', 'c', 'd'].map(nome => ({ nome, boneco: 'caju' })) }, semente(7)); assert.deepEqual(s.ordem.map(j => s.jog[j].grana), [0, 1, 2, 3].map(i => INICIAL + EXTRA * i));
+  for (const { k, e } of BONECOS) for (const n of [1, 6, 12]) assert.ok(tempoAnda(e, n) >= 260 + (e.voa ? 600 + n * e.ms * .5 : n * (e.ms + (e.mola ? 220 : 0)) * PULO) + 100, k); }
 console.log('REGRAS OK');
 { // caiu no próprio terreno: constrói ali mesmo, quantas quiser, sem o grupo completo; saiu dali, não constrói mais
   const s = mesa(2); s.ordem = [0, 1]; s.tit = { 3: { d: 0, c: 0, h: 0 }, 1: { d: 1, c: 2, h: 0 } }; nao(s, 0, { t: "construir", c: 3 }, /construir/); ok(s, 0, { t: "rolar" }, fila(1, 2)); assert.equal(s.obra, 3);
