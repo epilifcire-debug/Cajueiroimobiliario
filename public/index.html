@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Cajueiro Imobiliário</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="theme-color" content="#1F8A8C"><meta name="description" content="Compre os pontos turísticos de Aracaju, cobre aluguel e fique com a cidade. Jogo de tabuleiro 3D para até 4 pessoas.">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icons/icon-192.png"><link rel="apple-touch-icon" href="/icons/apple-180.png">
+<link rel="preload" href="/fonts/lilita.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/estilo.css">
+</head><body>
+<canvas id="c" aria-label="Cena 3D do jogo"></canvas>
+
+<section class="tela" id="entrada" hidden><h1 class="nome">Cajueiro Imobiliário</h1><p class="sub">Compre Aracaju, um ponto turístico por vez</p><div class="vao"></div>
+<div class="painel rola card" id="cardLogin">
+  <div id="vEscolhe" class="pilha"><button class="ir" id="bTreino">Jogar agora contra robôs</button><p style="text-align:center;font-size:14px">Sem conta e sem XP. Para jogar com amigos, entre:</p><div id="gBtn" style="display:flex;justify-content:center" hidden></div><div class="duas"><button id="bEntrar">Entrar</button><button id="bCriarConta">Criar conta</button></div></div>
+  <form id="vEntrar" hidden><h2>Entrar</h2><label for="eLogin">Usuário ou e-mail</label><input id="eLogin" autocomplete="username" autocapitalize="none" required><label for="eSenha">Senha</label><input id="eSenha" type="password" autocomplete="current-password" required><button class="ir" style="margin-top:14px">Entrar</button><div class="linha"><button type="button" class="fio" data-v="vPedir">Criar ou recuperar senha</button><button type="button" class="fio" data-v="vEscolhe">Voltar</button></div></form>
+  <form id="vCriar" hidden><h2>Criar conta</h2><label for="cUsuario">Usuário</label><input id="cUsuario" autocomplete="username" autocapitalize="none" required minlength="3" maxlength="20" pattern="[A-Za-z0-9_.]+" title="Letras, números, ponto ou _"><label for="cEmail">E-mail (opcional, serve para recuperar a senha)</label><input id="cEmail" type="email" autocomplete="email"><label for="cSenha">Senha, com 6 ou mais caracteres</label><input id="cSenha" type="password" autocomplete="new-password" required minlength="6"><button class="ir" style="margin-top:14px">Criar conta e jogar</button><button type="button" class="fio" data-v="vEscolhe">Voltar</button></form>
+  <form id="vPedir" hidden><h2>Criar ou recuperar senha</h2><label for="pLogin">Usuário ou e-mail</label><input id="pLogin" autocomplete="username" autocapitalize="none" required><button class="ir" style="margin-top:14px">Enviar código</button><button type="button" class="fio" data-v="vEntrar">Voltar para entrar</button></form>
+  <div id="vCodigo" hidden><h2>Digite o código</h2><p style="margin-bottom:12px">Se a conta tiver e-mail cadastrado, o código chega em instantes. Sem e-mail, peça ajuda a quem administra o jogo.</p><div class="otp otp--digitando" id="otp"></div><div class="linha"><button type="button" class="fio" id="bReenviar">Reenviar código</button><button type="button" class="fio" data-v="vEntrar">Voltar para entrar</button></div></div>
+  <form id="vNova" hidden><h2>Senha nova</h2><label for="nSenha">Senha nova, com 6 ou mais caracteres</label><input id="nSenha" type="password" autocomplete="new-password" required minlength="6"><label for="nConf">Repita a senha</label><input id="nConf" type="password" autocomplete="new-password" required minlength="6"><button class="ir" style="margin-top:14px">Salvar e entrar</button></form>
+  <p class="msg" id="msgLogin" role="alert"></p>
+  <div class="pe"><a href="/privacidade.html">Privacidade</a><span style="text-align:right"><a href="https://www.efcsys.com" target="_blank" rel="noopener">by: efcsys</a><br><span class="versao"></span></span></div>
+</div></section>
+
+<section class="tela" id="inicio" hidden><h1 class="nome">Cajueiro Imobiliário</h1><div class="vao"></div>
+<div class="painel rola"><div class="linha"><h2 id="oi"></h2><span id="nv"></span></div><div class="barra" style="margin:8px 0 4px"><i id="xpBarra"></i></div><p id="xpTxt" style="font-size:14px;color:var(--tinta2)"></p>
+<button class="ir" id="bCriar" style="margin-top:10px">Criar sala</button>
+<form id="fSala" style="display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end"><div><label for="cod">Código da sala</label><input id="cod" maxlength="4" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase;letter-spacing:.2em" required></div><button style="min-width:110px">Entrar</button></form>
+<div class="duas" style="margin-top:8px"><button id="bTreino2">Treinar com robôs</button><button id="bAlbum">Meus bonecos</button><button id="bRegras">Como se joga</button><button id="bAdmin" hidden>Administrar</button></div>
+<p class="msg" id="msgInicio" role="alert"></p>
+<div class="pe"><button class="fio" id="bSairConta" style="padding:0">Sair da conta</button><span style="text-align:right"><a href="https://www.efcsys.com" target="_blank" rel="noopener">by: efcsys</a><br><span class="versao"></span></span></div></div></section>
+
+<section class="tela" id="sala" hidden><div class="vao"></div>
+<div class="painel rola"><p style="text-align:center">Código da sala</p><p class="codigo" id="codigo"></p><button id="bConvidar" style="width:100%;margin-top:10px">Convidar amigos</button>
+<div class="abas" style="margin-top:10px" id="abaModo"><button data-m="rapido">30 rodadas</button><button data-m="completo">Até o fim</button></div>
+<div class="abas" style="margin-top:6px" id="abaDupla"><button data-d="0">Cada um por si</button><button data-d="1">2 contra 2</button></div>
+<ul class="gente" id="gente"></ul><div class="duas" id="mexe"><button id="bRobo">Pôr um robô</button><button id="bTiraRobo">Tirar um robô</button><button id="bSortear" style="grid-column:1/-1">Sortear duplas</button></div>
+<button class="ir" id="bEscolher" style="margin-top:8px;position:sticky;bottom:0">Escolher bonecos</button><p class="msg" id="msgSala" role="alert"></p><button class="fio" id="bSairSala">Sair da sala</button></div></section>
+
+<section class="tela" id="escolha" hidden><h1 class="nome" style="font-size:30px">Quem vai com você?</h1><p class="sub" id="tempoEsc"></p><div class="vao"></div>
+<div class="painel"><div class="linha"><h2 id="bNome"></h2><span id="bNivel"></span></div><p id="bJeito" style="min-height:44px;margin-top:4px"></p><div id="lista"></div><button class="ir" id="bVou">Vou com esse!</button><p class="msg" id="msgEsc" role="alert"></p></div></section>
+
+<section class="tela" id="jogo" hidden><div id="jogs"></div><div id="aviso" role="status"></div><div class="vao"></div>
+<div class="painel" id="carta" hidden aria-live="polite"></div>
+<div class="painel"><p id="status"></p><div class="pilha" id="acoes"></div>
+<div class="tres"><button id="bLugares">Lugares</button><button id="bTroca">Negociar</button><button id="bVista" aria-pressed="false">Ver tudo</button><button id="bMais">Mais</button></div></div></section>
+
+<dialog id="folha"></dialog>
+<div class="faixaTopo" id="fxCon" hidden>Sem conexão. Tentando de novo…</div>
+<div class="faixaTopo" id="fxVersao" role="status" hidden><span>Tem versão nova do jogo</span><button id="bAtualizar">Atualizar agora</button><button id="bDepois">Depois</button></div>
+<div id="dado" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div id="abrindo"><h1>Cajueiro Imobiliário</h1><p id="dica">Regando o cajueiro…</p><div class="barra"><i id="abreBarra" style="transform:scaleX(.1)"></i></div></div>
+<div id="erro3d" role="alert" hidden><h1>O tabuleiro não abriu</h1><p>Este aparelho não conseguiu mostrar o 3D. Atualize o navegador ou tente em outro celular.</p><button onclick="location.reload()">Tentar de novo</button></div>
+<script type="importmap">{"imports":{"three":"/vendor/three.js"}}</script>
+<script type="module" src="/app.js"></script><noscript>Ative o JavaScript para jogar.</noscript>
+</body></html>

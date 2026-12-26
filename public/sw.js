@@ -1,0 +1,12 @@
+// Trocar VERSAO a cada publicação (junto com VERSAO em app.js e package.json): é o que dispara o aviso de versão nova.
+const VERSAO = 'cajueiro-v1.0.0', FIXO = 'cajueiro-fixo-1';
+const APP = ['/', '/index.html', '/estilo.css', '/app.js', '/cena.js', '/regras.js', '/dados.js', '/404.html', '/offline.html', '/manifest.webmanifest'], PESADO = ['/vendor/three.js', '/fonts/lilita.woff2', '/fonts/nunito.woff2', '/icons/icon-192.png', '/icons/logo.webp'];
+self.addEventListener('install', e => e.waitUntil(Promise.all([caches.open(VERSAO).then(c => c.addAll(APP.map(u => new Request(u, { cache: 'reload' })))), caches.open(FIXO).then(c => c.addAll(PESADO))])));
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSAO && k !== FIXO).map(k => caches.delete(k)))).then(() => self.clients.claim())));
+self.addEventListener('message', e => { if (e.data === 'atualizar') self.skipWaiting(); });
+self.addEventListener('fetch', e => {
+  const u = new URL(e.request.url); if (e.request.method !== 'GET' || u.origin !== location.origin || u.pathname.startsWith('/api/') || u.pathname === '/ws' || u.pathname === '/health') return;
+  // bonecos, 3D, fontes e ícones: guardados na primeira vez. O resto vem sempre da mesma versão, sem misturar.
+  if (/^\/(m|vendor|fonts|icons)\//.test(u.pathname)) return e.respondWith(caches.match(e.request).then(r => r || fetch(e.request).then(n => { if (n.ok) { const c = n.clone(); caches.open(FIXO).then(x => x.put(e.request, c)); } return n; })));
+  e.respondWith(caches.open(VERSAO).then(async c => await c.match(e.request, { ignoreSearch: u.pathname === '/' }) || fetch(e.request).catch(() => c.match('/offline.html'))));
+});

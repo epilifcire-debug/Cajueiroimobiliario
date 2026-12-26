@@ -1,0 +1,9 @@
+# Créditos
+| O quê | Origem | Licença | Data |
+|---|---|---|---|
+| 14 bonecos 3D | desenhos do Eric feitos no Gemini, modelados no Tripo Studio (conta dele) | conforme o plano do Tripo: conferir antes de cobrar pelo jogo | 26/12/2026 |
+| three.js 0.170 | github.com/mrdoob/three.js | MIT | 26/12/2026 |
+| Lilita One, Nunito Sans | Fontsource (Google Fonts) | OFL 1.1 | 26/12/2026 |
+| Sons, tabuleiro, marcos e textos | feitos por código para este jogo | EFCsys | 26/12/2026 |
+
+Zé Peixe é homenagem a José Martins Ribeiro Nunes (1927–2012). Não vender nem pôr em passe pago.
