@@ -4,7 +4,7 @@ import { COR, GRUPO, CASA, CASAS, FOTOS, CARTAS, BONECOS } from './dados.js';
 import { pintaCarta, revela } from './cartas.js';
 import { temArte, alturaArte, desenha } from './desenhos.js';
 import { novoJogo, age, robo, daVez, duracao, noLugarDeGente, mesmoTime, grupoCheio, aluguel, tabela, patrimonio, podeConstruir, maxObra, podeVenderCasa, podeHipotecar, resgate, temCasa, xpDoNivel, nivel, RODADAS, FIANCA } from './regras.js';
-const VERSAO = 'v1.6.0', $ = i => document.getElementById(i), calmo = matchMedia('(prefers-reduced-motion:reduce)').matches, dorme = ms => new Promise(r => setTimeout(r, ms));
+const VERSAO = 'v1.7.0', $ = i => document.getElementById(i), calmo = matchMedia('(prefers-reduced-motion:reduce)').matches, dorme = ms => new Promise(r => setTimeout(r, ms));
 document.querySelectorAll('.versao').forEach(e => e.textContent = VERSAO);
 const mil = v => v.toLocaleString('pt-BR') + ' mil', din = v => '$\u00a0' + Math.round(v * 1000).toLocaleString('pt-BR');
 const el = (t, x, c) => { const e = document.createElement(t); if (x != null) e.textContent = x; if (c) e.className = c; return e; }, bt = (x, f, c) => { const b = el('button', x, c); b.type = 'button'; b.onclick = f; return b; };

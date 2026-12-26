@@ -1,5 +1,6 @@
 // Miniaturas do centro do tabuleiro. Tudo vira uma malha só com cor por vértice, para ter detalhe sem pesar no celular.
 import * as T from 'three';
+import { casas, PAREDES, JANELAS } from './casario.js';
 export const praia = z => { const v = (z + 6.65) / 13.3; let a = 0, b = 1; for (let i = 0; i < 20; i++) { const t = (a + b) / 2, y = 3 * (1 - t) ** 2 * t * .3 + 3 * (1 - t) * t * t * .52 + t ** 3; y < v ? a = t : b = t; } const t = a; return ((1 - t) ** 3 * .87 + 3 * (1 - t) ** 2 * t * .65 + 3 * (1 - t) * t * t * .83 + t ** 3 * .67) * 13.3 - 6.65; }; // x da beira d'água, a mesma curva de pintaTabuleiro
 export const sorte = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const caixa = (w, h, d) => new T.BoxGeometry(w, h, d), cil = (a, b, h, n = 10) => new T.CylinderGeometry(a, b, h, n), bola = (r, a = 10, b = 8) => new T.SphereGeometry(r, a, b);
@@ -85,18 +86,6 @@ export function maquetes(nv = 2) {
   };
   partes.coqueiro = [pontos(), praia(-3.5) - .42, -3.5]; for (const [z, d, h] of [[-3.5, .42, 1.1], [-3.1, .85, .85], [-1.45, .28, 1.05], [1.4, .26, 1], [4.3, .12, .8]]) { const l = [praia(z) - d, z, h, rnd() * 6]; palmas.push(l); coqueiro(...l); }
 
-  // casario colonial: telhado de telha, cimalha, porta em arco, janelas com folhas de madeira e, em alguns, sacada
-  const tons = ['#E8734A', '#F2C14E', '#5FA9C4', '#86BE66', '#DB8199', '#F4EBD5', '#B99AD6', '#4FB0A5'], br = '#FFF9EC', folhas = ['#2F6B4F', '#2F5E86', '#7A3B2A', '#3C7A74'];
-  const casa = (x, z, r, i) => {
-    lugar(x, z, r, .97); const alta = i % 3 === 1, h = alta ? .43 : .27, w = .345, d = .38, f = d / 2, t = tons[i * 5 % 8], fl = folhas[i % 4], jan = (jx, y, a = .1) => { poe(caixa(.072, a + .022, .014), br, jx, y, f); poe(caixa(.05, a, .02), '#2C4654', jx, y, f); poe(caixa(.004, a, .024), br, jx, y, f); for (const s of [-1, 1]) poe(caixa(.026, a, .01), fl, jx + s * .047, y, f + .008, [0, -s * .35, 0]); poe(caixa(.082, .01, .026), br, jx, y - a / 2 - .012, f + .006); };
-    poe(caixa(w, h, d), t, 0, h / 2, 0); poe(caixa(w + .012, .035, d + .012), '#9C8F80', 0, .017, 0); for (const s of [-1, 1]) poe(caixa(.024, h, .024), br, s * (w / 2 - .01), h / 2, f - .008); poe(caixa(w + .03, .022, d + .04), br, 0, h - .008, 0); poe(caixa(w + .014, .012, d + .02), br, 0, h - .034, 0);
-    poe(janela(.092, .178, .012), br, 0, .012, f); poe(janela(.07, .16, .018), fl, 0, .012, f); poe(caixa(.004, .11, .022), t, 0, .07, f + .012); jan(-.112, .125); jan(.112, .125);
-    if (alta) { poe(caixa(w + .014, .014, d + .016), br, 0, .225, 0); for (const jx of [-.105, 0, .105]) jan(jx, .32, .11); poe(caixa(.3, .012, .06), '#CFC4B0', 0, .245, f + .03); poe(caixa(.3, .006, .006), '#2B2B2B', 0, .3, f + .057); for (let k = 0; k < 9; k++) poe(caixa(.004, .055, .004), '#2B2B2B', -.148 + k * .037, .275, f + .057); }
-    const c1 = .235, inc = Math.atan2(.12, d / 2 + .035); poe(prisma(d + .06, .125, w + .02).rotateY(PI / 2), '#A8452A', 0, h, 0); // telhas
-    for (const s of [-1, 1]) for (let k = 0; k < 9; k++) poe(cil(.017, .017, c1, 5), k % 2 ? '#C9603A' : '#BA5230', -w / 2 + .007 + k * (w - .014) / 8, h + .064, s * (d / 4 + .012), [PI / 2 + s * inc, 0, 0], [1, 1, .7]); poe(cil(.018, .018, w + .03, 7), '#D9774C', 0, h + .125, 0, [0, 0, PI / 2]);
-  };
-  partes.casa = [pontos(), -1.45 + .56, -4.5 + .54, PI]; let nc = 0; const fila = (b, lados) => { const [x0, x1, z0, z1] = b, p = .375, a = .54; for (const l of lados) { const hz = l === 'n' || l === 's', ini = hz ? x0 + .56 : z0 + .93, fim = hz ? x1 - .5 : z1 - .87; for (let u = ini; u < fim; u += p) hz ? casa(u, l === 'n' ? z0 + a : z1 - a, l === 'n' ? PI : 0, nc++) : casa(l === 'o' ? x0 + a : x1 - a, u, l === 'o' ? -PI / 2 : PI / 2, nc++); } };
-  fila([-1.45, .45, -4.5, -1.2], 'nsol'); fila([-1.45, .45, 1.3, 4.5], 'nsol'); fila([-4.5, -1.45, -1.2, 1.3], 'nsol'); fila([.45, 1.9, -4.5, -1.2], 'nso');
   partes.cajueiro = [pontos(), CAJ[0] - .06, CAJ[1], .9]; partes.fim = [pontos()];
   // coqueirinhos dos quarteirões: [x, z, altura]
   arv.push([-.5, -3.3, .5], [-.5, -2.85, .6], [-.5, -2.4, .5], [-.5, 2.45, .55], [-.5, 2.95, .6], [-.5, 3.4, .5], [-3.5, .05, .75], [-2.95, .2, .6], [-2.5, -.1, .7], [1.5, -3.35, .55], [1.45, -2.85, .65], [1.5, -2.3, .5], [2.3, -3.9, .6], [2.75, -3.75, .5], [2.35, -3.3, .55], [-1.85, -4.1, .5], [-4.1, -1.65, .5], [-1.85, 4.05, .55], [-2.3, 4.12, .5], [-4.1, 4.1, .55], [-3.6, 4.15, .45], [-4.1, 1.7, .5], [-1.85, 1.7, .5], [.85, -.75, .6], [.85, .85, .55], [.85, 1.7, .5], [.85, 4.1, .55], [-1.1, -.75, .45], [.1, .9, .45], [-1.1, .85, .5], [.12, -.8, .4]);
@@ -107,7 +96,14 @@ export function maquetes(nv = 2) {
   const tudo = new T.Group(); tudo.userData.partes = partes; const cidade = new T.Mesh(g, new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide })); cidade.castShadow = cidade.receiveShadow = true; tudo.add(cidade); 
   // cada miniatura tem duas malhas: a detalhada, só na qualidade Alta, e a leve (_b)
   const prontas = {}, malha = n => fetch(`/m/marco_${n}${nv === 2 ? '' : '_b'}.json`).then(r => { if (!r.ok) throw r.status; return r.json(); }).then(d => lerMalha(d[0]));
-  tudo.userData.nivel = q => { const troca = (q === 2) !== (nv === 2); nv = q; g.setDrawRange(0, q ? Infinity : partes.casa[0]); if (prontas.coqueiro) prontas.coqueiro.count = q ? palmas.length : 20;
+  // casario do Blender: parede e janela brancas na textura, pintadas casa a casa; 'casario.js' escolhe lugar e cor
+  let rua = null; const casario = () => { const q0 = nv, sf = q0 === 2 ? '' : '_b'; Promise.all(['sobrado', 'terrea'].map(k => Promise.all([fetch(`/m/casa_${k}${sf}.json`).then(r => { if (!r.ok) throw r.status; return r.json(); }), new T.TextureLoader().loadAsync(`/m/casa_${k}${sf}.webp`)]))).then(l => {
+    if ((q0 === 2) !== (nv === 2)) return; const nova = new T.Group();
+    l.forEach(([d, t], tipo) => { t.colorSpace = T.SRGBColorSpace; t.flipY = false; t.anisotropy = 8; const quais = casas.filter(k => k.sobrado === !tipo), mat = new T.MeshLambertMaterial({ map: t, color: new T.Color(1.3, 1.3, 1.3) });
+      d.forEach((malha, parte) => { const o = new T.InstancedMesh(lerMalha(malha), mat, quais.length); quais.forEach((k, i) => { M.compose(v.set(k.x, 0, k.z), Q.setFromEuler(E.set(0, k.r, 0)), S.set(.97, 1.25, .97)); o.setMatrixAt(i, M); if (parte < 2) o.setColorAt(i, c.set(parte ? JANELAS[k.janela] : PAREDES[k.cor])); }); o.castShadow = parte !== 1; o.receiveShadow = true; o.frustumCulled = false; nova.add(o); }); });
+    if (rua) { tudo.remove(rua); rua.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.map.dispose(); o.material.dispose(); } }); } rua = nova; rua.visible = nv > 0; tudo.add(rua);
+  }).catch(() => {}); };
+  tudo.userData.nivel = q => { const troca = (q === 2) !== (nv === 2); nv = q; if (rua) rua.visible = q > 0; if (q && (troca || !rua)) casario(); if (prontas.coqueiro) prontas.coqueiro.count = q ? palmas.length : 20;
     if (troca) for (const [n, o] of Object.entries(prontas)) malha(n).then(m => { if (nv !== q) return; o.geometry.dispose(); o.geometry = m; }).catch(() => {}); };
 
   // letreiro "Eu amo Aracaju" na frente dos Arcos
@@ -116,7 +112,7 @@ export function maquetes(nv = 2) {
   const lt = new T.CanvasTexture(lc); lt.colorSpace = T.SRGBColorSpace; const placa = new T.Mesh(new T.PlaneGeometry(1.5, .28), new T.MeshLambertMaterial({ map: lt, alphaTest: .5, side: T.DoubleSide })); placa.applyMatrix4(letreiro); placa.castShadow = true; tudo.add(placa);
 
   // miniaturas do Tripo: [altura, brilho, para a frente, para baixo]; a frente de todas olha para +x. Quando chega, a feita por código encolhe e some; se falhar, ela fica
-  for (const [n, [alt, luz, dz = 0, dy = 0]] of Object.entries({ catedral: [2.5, 1.6], museu: [1.18, 1.35], arcos: [1.59, 1.1], ponte: [1.4, 1.35, .685, -.07], caranguejo: [.8, 1.05], coqueiro: [.7, 1.25], cajueiro: [3.2, 1.45, 0, -.13] })) { const q0 = nv; Promise.all([malha(n), new T.TextureLoader().loadAsync(`/m/marco_${n}.webp`)]).then(([geo, t]) => {
+  for (const [n, [alt, luz, dz = 0, dy = 0]] of Object.entries({ catedral: [2.5, 1.6], museu: [1.18, 1.35], arcos: [1.59, 1.1], ponte: [1.4, 1.35, .685, -.07], caranguejo: [.8, 1.05], coqueiro: [.7, 1.75], cajueiro: [3.2, 1.45, 0, -.13] })) { const q0 = nv; Promise.all([malha(n), new T.TextureLoader().loadAsync(`/m/marco_${n}.webp`)]).then(([geo, t]) => {
     t.colorSpace = T.SRGBColorSpace; t.flipY = false; t.anisotropy = 8; const [ini, x, z, r] = partes[n], k = Object.keys(partes), fim = partes[k[k.indexOf(n) + 1]][0], ehPal = n === 'coqueiro', mat = new T.MeshLambertMaterial({ map: t, color: new T.Color(luz, luz, luz * 1.03), side: ehPal || n === 'cajueiro' ? T.DoubleSide : T.FrontSide });
     const o = ehPal ? new T.InstancedMesh(geo, mat, palmas.length) : new T.Mesh(geo, mat); if (ehPal) palmas.forEach(([x, z, h, r], i) => { M.compose(v.set(x, -.01, z), Q.setFromEuler(E.set(0, r - PI / 2, 0)), S.setScalar(2.26 * alt * h)).multiply(new T.Matrix4().makeTranslation(-PE[0] / 2, 0, -PE[1] / 2)); o.setMatrixAt(i, M); }); else { o.scale.setScalar(2 * alt); o.position.set(x + Math.sin(r) * dz, dy, z + Math.cos(r) * dz); o.rotation.y = r - PI / 2; }
     o.castShadow = o.receiveShadow = true; o.frustumCulled = !ehPal; prontas[n] = o; if (ehPal) o.count = nv ? palmas.length : 20; tudo.add(o); if (n === 'arcos') placa.visible = false; if (n === 'cajueiro') cajus(o); const p = g.attributes.position; p.array.fill(0, ini * 3, fim * 3); p.needsUpdate = true;

@@ -106,6 +106,11 @@ Aceito como está: pessoa conectada que deixa o robô jogar até o fim ganha XP.
 ## Versão 1.6.0 (26/12/2026)
 - **Cajueiro do centro** novo, da arte do Eric no Gemini e modelo do Tripo (`marco_cajueiro.json` na Alta, `_b` nas outras). A base de terra fica enterrada para as raízes saírem da grama; os cajus são pendurados por código (`cajus` em `maquetes.js`). A árvore antiga (`arvore_g`, `arvore_m`) saiu do projeto.
 
+## Versão 1.7.0 (26/12/2026)
+- **Casinhas** novas, modeladas no Blender por `ferramentas/casas.py` (sobrado e térrea, versão detalhada para a Alta e leve `_b` para a Média; na Baixa os quarteirões seguem sem casas).
+- **Cores** em `public/casario.js`: só claras (branco, laranja clarinho, azul bebê, salmão, amarelo gema, vermelho clarinho), nunca iguais entre vizinhas, nem na esquina; o teste confere. Pedido do Eric: nada de azul-marinho, preto ou vermelho-sangue.
+- Regra do Eric: Blender primeiro; Tripo só para o que não sai bem nele.
+
 ## Futuras atualizações possíveis (nada feito; só começar quando o Eric pedir)
 Pedidas pelo Eric:
 - **Dados** para escolher: cores diferentes, transparente, com efeito.

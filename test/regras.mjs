@@ -2,6 +2,8 @@
 import assert from 'node:assert';
 import { CASAS, CARTAS, HABEAS } from '../public/dados.js';
 import { novoJogo, age, robo, daVez, aluguel, patrimonio, grupoCheio, podeConstruir, INICIAL, xp, nivel, xpDoNivel, RODADAS } from '../public/regras.js';
+import { casas, PERTO } from '../public/casario.js';
+casas.forEach((a, i) => casas.slice(0, i).forEach(b => assert.ok(a.cor !== b.cor || Math.hypot(a.x - b.x, a.z - b.z) >= PERTO, 'casas vizinhas da mesma cor')));
 const semente = n => () => { n = n + 0x6D2B79F5 | 0; let t = Math.imul(n ^ n >>> 15, 1 | n); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 2 ** 32; };
 const fila = (...d) => () => (d.shift() - .5) / 6;
 const mesa = (n = 4, o = {}) => novoJogo({ ...o, jogs: Array.from({ length: n }, (_, i) => ({ nome: 'J' + i, boneco: 'caju', robo: true, time: i % 2 })) }, o.rnd || semente(1));
