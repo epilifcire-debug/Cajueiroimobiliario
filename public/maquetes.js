@@ -97,7 +97,7 @@ export function maquetes(nv = 2) {
   };
   partes.casa = [pontos(), -1.45 + .56, -4.5 + .54, PI]; let nc = 0; const fila = (b, lados) => { const [x0, x1, z0, z1] = b, p = .375, a = .54; for (const l of lados) { const hz = l === 'n' || l === 's', ini = hz ? x0 + .56 : z0 + .93, fim = hz ? x1 - .5 : z1 - .87; for (let u = ini; u < fim; u += p) hz ? casa(u, l === 'n' ? z0 + a : z1 - a, l === 'n' ? PI : 0, nc++) : casa(l === 'o' ? x0 + a : x1 - a, u, l === 'o' ? -PI / 2 : PI / 2, nc++); } };
   fila([-1.45, .45, -4.5, -1.2], 'nsol'); fila([-1.45, .45, 1.3, 4.5], 'nsol'); fila([-4.5, -1.45, -1.2, 1.3], 'nsol'); fila([.45, 1.9, -4.5, -1.2], 'nso');
-  partes.fim = [pontos()];
+  partes.cajueiro = [pontos(), CAJ[0] - .06, CAJ[1], .9]; partes.fim = [pontos()];
   // coqueirinhos dos quarteirões: [x, z, altura]
   arv.push([-.5, -3.3, .5], [-.5, -2.85, .6], [-.5, -2.4, .5], [-.5, 2.45, .55], [-.5, 2.95, .6], [-.5, 3.4, .5], [-3.5, .05, .75], [-2.95, .2, .6], [-2.5, -.1, .7], [1.5, -3.35, .55], [1.45, -2.85, .65], [1.5, -2.3, .5], [2.3, -3.9, .6], [2.75, -3.75, .5], [2.35, -3.3, .55], [-1.85, -4.1, .5], [-4.1, -1.65, .5], [-1.85, 4.05, .55], [-2.3, 4.12, .5], [-4.1, 4.1, .55], [-3.6, 4.15, .45], [-4.1, 1.7, .5], [-1.85, 1.7, .5], [.85, -.75, .6], [.85, .85, .55], [.85, 1.7, .5], [.85, 4.1, .55], [-1.1, -.75, .45], [.1, .9, .45], [-1.1, .85, .5], [.12, -.8, .4]);
 
@@ -116,21 +116,20 @@ export function maquetes(nv = 2) {
   const lt = new T.CanvasTexture(lc); lt.colorSpace = T.SRGBColorSpace; const placa = new T.Mesh(new T.PlaneGeometry(1.5, .28), new T.MeshLambertMaterial({ map: lt, alphaTest: .5, side: T.DoubleSide })); placa.applyMatrix4(letreiro); placa.castShadow = true; tudo.add(placa);
 
   // miniaturas do Tripo: [altura, brilho, para a frente, para baixo]; a frente de todas olha para +x. Quando chega, a feita por código encolhe e some; se falhar, ela fica
-  for (const [n, [alt, luz, dz = 0, dy = 0]] of Object.entries({ catedral: [2.5, 1.6], museu: [1.18, 1.35], arcos: [1.59, 1.1], ponte: [1.4, 1.35, .685, -.07], caranguejo: [.8, 1.05], coqueiro: [.7, 1.25] })) { const q0 = nv; Promise.all([malha(n), new T.TextureLoader().loadAsync(`/m/marco_${n}.webp`)]).then(([geo, t]) => {
-    t.colorSpace = T.SRGBColorSpace; t.flipY = false; t.anisotropy = 8; const [ini, x, z, r] = partes[n], k = Object.keys(partes), fim = partes[k[k.indexOf(n) + 1]][0], ehPal = n === 'coqueiro', mat = new T.MeshLambertMaterial({ map: t, color: new T.Color(luz, luz, luz * 1.03), side: ehPal ? T.DoubleSide : T.FrontSide });
+  for (const [n, [alt, luz, dz = 0, dy = 0]] of Object.entries({ catedral: [2.5, 1.6], museu: [1.18, 1.35], arcos: [1.59, 1.1], ponte: [1.4, 1.35, .685, -.07], caranguejo: [.8, 1.05], coqueiro: [.7, 1.25], cajueiro: [3.2, 1.45, 0, -.13] })) { const q0 = nv; Promise.all([malha(n), new T.TextureLoader().loadAsync(`/m/marco_${n}.webp`)]).then(([geo, t]) => {
+    t.colorSpace = T.SRGBColorSpace; t.flipY = false; t.anisotropy = 8; const [ini, x, z, r] = partes[n], k = Object.keys(partes), fim = partes[k[k.indexOf(n) + 1]][0], ehPal = n === 'coqueiro', mat = new T.MeshLambertMaterial({ map: t, color: new T.Color(luz, luz, luz * 1.03), side: ehPal || n === 'cajueiro' ? T.DoubleSide : T.FrontSide });
     const o = ehPal ? new T.InstancedMesh(geo, mat, palmas.length) : new T.Mesh(geo, mat); if (ehPal) palmas.forEach(([x, z, h, r], i) => { M.compose(v.set(x, -.01, z), Q.setFromEuler(E.set(0, r - PI / 2, 0)), S.setScalar(2.26 * alt * h)).multiply(new T.Matrix4().makeTranslation(-PE[0] / 2, 0, -PE[1] / 2)); o.setMatrixAt(i, M); }); else { o.scale.setScalar(2 * alt); o.position.set(x + Math.sin(r) * dz, dy, z + Math.cos(r) * dz); o.rotation.y = r - PI / 2; }
-    o.castShadow = o.receiveShadow = true; o.frustumCulled = !ehPal; prontas[n] = o; if (ehPal) o.count = nv ? palmas.length : 20; tudo.add(o); if (n === 'arcos') placa.visible = false; const p = g.attributes.position; p.array.fill(0, ini * 3, fim * 3); p.needsUpdate = true;
+    o.castShadow = o.receiveShadow = true; o.frustumCulled = !ehPal; prontas[n] = o; if (ehPal) o.count = nv ? palmas.length : 20; tudo.add(o); if (n === 'arcos') placa.visible = false; if (n === 'cajueiro') cajus(o); const p = g.attributes.position; p.array.fill(0, ini * 3, fim * 3); p.needsUpdate = true;
     if ((q0 === 2) !== (nv === 2)) malha(n).then(m => { o.geometry = m; }).catch(() => {}); // mudou a qualidade enquanto baixava
   }).catch(() => {}); }
 
-  // árvore do Eric (Tripo): o cajueiro do centro, com os cajus pendurados
-  fetch('/m/arvore_g.json').then(r => { if (!r.ok) throw r.status; return r.json(); }).then(d => { const gr = lerMalha(d[0]);
-    const mt = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }), caj = new T.Mesh(gr, mt), al = 3.3; caj.scale.setScalar(2 * al); caj.position.set(CAJ[0], -.03, CAJ[1]);
+  // os cajus do cajueiro do centro: cada um pende de uma folha da borda, espalhados em volta da copa
+  function cajus(o) {
     const perfil = [[0, 0], [.05, .004], [.088, .05], [.09, .1], [.074, .17], [.055, .23], [.03, .262], [0, .268]].map(p => new T.Vector2(...p)), NC = 30, cj = new T.InstancedMesh(new T.LatheGeometry(perfil, 14).rotateX(PI), new T.MeshPhongMaterial({ shininess: 60, specular: '#7A5030' }), NC), cs = new T.InstancedMesh(new T.TorusGeometry(.036, .026, 7, 10, 3.3), new T.MeshPhongMaterial({ color: '#7D7355', shininess: 20 }), NC);
-    // cada caju pende de uma folha da borda, espalhados em volta da copa
-    const p = gr.attributes.position, pend = []; for (let i = 0; i < NC; i++) { const a = i * 2.4, alt = .3 + (i * 7 % 10) * .05; let m = -9, w = 0; for (let j = 0; j < p.count; j += 3) { const y = p.getY(j) * 2; if (Math.abs(y - alt) > .035) continue; const n = p.getX(j) * Math.cos(a) + p.getZ(j) * Math.sin(a); if (n > m) { m = n; w = j; } } pend.push(w); }
-    pend.forEach((w, i) => { v.set(p.getX(w) * 2 * al * .97 + CAJ[0], p.getY(w) * 2 * al + .02, p.getZ(w) * 2 * al * .97 + CAJ[1]); Q.setFromEuler(E.set((rnd() - .5) * .3, i, (rnd() - .5) * .3)); M.compose(v, Q, S.setScalar(1.15)); cj.setMatrixAt(i, M); cj.setColorAt(i, c.set(['#E23B25', '#F0A72E', '#E8662B', '#F2C53A'][i % 4])); v.y -= .335; M.compose(v, Q, S); cs.setMatrixAt(i, M); });
-    for (const o of [caj, cj, cs]) { o.castShadow = true; o.receiveShadow = o === caj; o.frustumCulled = false; tudo.add(o); }
-  }).catch(() => {});
+    const p = o.geometry.attributes.position; o.updateMatrix();
+    for (let i = 0; i < NC; i++) { const a = i * 2.4, alt = .3 + (i * 7 % 10) * .05; let m = -9, w = 0; for (let j = 0; j < p.count; j += 3) { const y = p.getY(j) * 2; if (Math.abs(y - alt) > .035) continue; const n = p.getX(j) * Math.cos(a) + p.getZ(j) * Math.sin(a); if (n > m) { m = n; w = j; } }
+      v.fromBufferAttribute(p, w); v.x *= .97; v.z *= .97; v.applyMatrix4(o.matrix); v.y += .04; Q.setFromEuler(E.set((rnd() - .5) * .3, i, (rnd() - .5) * .3)); M.compose(v, Q, S.setScalar(.95)); cj.setMatrixAt(i, M); cj.setColorAt(i, c.set(['#E23B25', '#F0A72E', '#E8662B', '#F2C53A'][i % 4])); v.y -= .277; M.compose(v, Q, S); cs.setMatrixAt(i, M); }
+    for (const x of [cj, cs]) { x.castShadow = true; x.frustumCulled = false; tudo.add(x); }
+  }
   return tudo;
 }

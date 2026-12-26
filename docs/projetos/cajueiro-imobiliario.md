@@ -103,12 +103,14 @@ Aceito como está: pessoa conectada que deixa o robô jogar até o fim ganha XP.
 - **Museu, Arcos, Ponte, Caranguejo e Coqueiro** do Tripo, das artes do Eric no Gemini. Cada um tem duas malhas em `public/m`: `marco_<nome>.json` (detalhada, só na Alta) e `marco_<nome>_b.json` (leve, Média e Baixa). Se não carregar, fica a feita por código.
 - **Coqueirinhos** no lugar das arvorezinhas dos quarteirões; na Baixa aparecem 20 dos 35.
 
+## Versão 1.6.0 (26/12/2026)
+- **Cajueiro do centro** novo, da arte do Eric no Gemini e modelo do Tripo (`marco_cajueiro.json` na Alta, `_b` nas outras). A base de terra fica enterrada para as raízes saírem da grama; os cajus são pendurados por código (`cajus` em `maquetes.js`). A árvore antiga (`arvore_g`, `arvore_m`) saiu do projeto.
+
 ## Futuras atualizações possíveis (nada feito; só começar quando o Eric pedir)
 Pedidas pelo Eric:
 - **Dados** para escolher: cores diferentes, transparente, com efeito.
 - **Mesas**: Mata Atlântica, mesa de bar, madeira boa, ilha vulcânica.
 - **Passe** para liberar bonecos (sem lucro com o Zé Peixe).
-- **Cajueiro do centro** no mesmo nível das outras miniaturas (falta a arte do Gemini).
 
 Pendências conhecidas:
 - Recuperar senha por e-mail: falta configurar o SMTP.
