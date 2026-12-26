@@ -18,7 +18,8 @@ input{font:16px 'Nunito Sans',system-ui,sans-serif;width:100%;min-height:48px;bo
 .rola{overflow-y:auto;overscroll-behavior:contain;max-height:min(72dvh,620px)}
 .pe{display:flex;justify-content:space-between;gap:10px;font-size:13px;margin-top:8px;color:var(--tinta2)}.pe a{color:inherit;font-weight:700}
 .duas{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pilha{display:grid;gap:8px}.msg{color:var(--erro);font-weight:700;font-size:15px;margin-top:6px}.msg:empty{display:none}
-.nome{color:#fff;font-size:clamp(32px,9vw,46px);text-align:center}.marca{flex:0 1 min(62vw,267px);min-height:0}.marca img{display:block;width:100%;height:100%;object-fit:contain}.marca~.painel{flex-shrink:0}#abrindo .marca img{width:min(82vw,400px);height:auto}
+.nome{color:#fff;font-size:clamp(32px,9vw,46px);text-align:center}.marca+.sub{align-self:center;background:var(--fundo);border-radius:12px;padding:5px 14px;font-weight:700}
+.marca{flex:0 1 min(62vw,267px);min-height:0}.marca img{display:block;width:100%;height:100%;object-fit:contain}.marca~.painel{flex-shrink:0}#abrindo .marca img{width:min(82vw,400px);height:auto}
 .sub{color:#fff;text-align:center;margin-top:4px}
 .abas{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;background:var(--areia2);border-radius:14px;padding:4px}.abas button{background:none;min-height:44px;padding:0 6px}.abas [aria-pressed=true]{background:#fff}
 .barra{height:12px;border-radius:6px;background:#D9BC82;overflow:hidden}.barra i{display:block;height:100%;width:100%;background:var(--caju);transform-origin:left;transition:transform .8s}

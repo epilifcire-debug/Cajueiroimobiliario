@@ -124,8 +124,11 @@ await anima(calmo?300:600+n*e.ms*.5,k=>{p.fora.rotation.y=r0+(r1-r0)*Math.min(1,
 
 /* ---------- o que a tela usa ---------- */
 const baseG=new T.CylinderGeometry(.4,.43,.07,32);
+const fontes=()=>Promise.all([document.fonts.load('30px "Lilita One"'),document.fonts.load('800 24px "Nunito Sans"')]).catch(()=>{});
+// o tabuleiro vazio girando devagar, atrás das telas de entrada
+export async function mapa(){tela='mapa';await fontes();if(!montado){montaMundo();montado=true}if(tela!=='mapa')return;pecas.forEach(p=>p.fora.visible=false);titulos({},[]);guardaDados();if(!giroV)giroV=.5}
 export async function monta(jogs){ // jogs: [{k, casa, cor, enf, falido}]
-await Promise.all([document.fonts.load('30px "Lilita One"'),document.fonts.load('800 24px "Nunito Sans"')]).catch(()=>{});const novas=await Promise.all(jogs.map(j=>boneco(BONECOS.find(b=>b.k===j.k),j.enf)));if(!montado){montaMundo();montado=true}
+await fontes();const novas=await Promise.all(jogs.map(j=>boneco(BONECOS.find(b=>b.k===j.k),j.enf)));if(!montado){montaMundo();montado=true}
 pecas.forEach(p=>mundo.remove(p.fora));pecas=novas;pecas.forEach((p,i)=>{const j=jogs[i];p.casa=j.casa;p.enf=j.enf||[];p.fora.visible=!j.falido;malha(p.fora,baseG,mat(j.cor),0,.035);p.dentro.children[0].position.y=.05;
 if(p.enf.includes('renda')){const r=new T.Mesh(new T.PlaneGeometry(1.15,1.15),new T.MeshBasicMaterial({map:rendaT,transparent:true,depthWrite:false}));r.rotation.x=-Math.PI/2;r.position.y=.015;p.fora.add(r)}});
 pecas.forEach(p=>{const{v,s}=lugar(p);p.fora.position.copy(v);p.fora.scale.setScalar(s);p.fora.rotation.y=olhaFora(p);mundo.add(p.fora)});guardaDados();foco=0;olho=0;cam.position.set(9,17,20);alvo.set(0,0,0)}
@@ -140,10 +143,11 @@ function casaEm(x,y){raio.setFromCamera(new T.Vector2(x/innerWidth*2-1,1-y/inner
 let ax=null,toque=null;$('c').addEventListener('pointerdown',e=>{ax=e.clientX;toque=[e.clientX,e.clientY];$('c').setPointerCapture(e.pointerId)});$('c').addEventListener('pointermove',e=>{if(ax===null)return;const d=(e.clientX-ax)*.008;ax=e.clientX;if(toque&&Math.hypot(e.clientX-toque[0],e.clientY-toque[1])>9)toque=null;tela==='mesa'?olho-=d:giroV+=d});$('c').addEventListener('pointerup',e=>{ax=null;if(toque&&tela==='mesa'){const i=casaEm(e.clientX,e.clientY);if(i>=0)aoTocar(i)}toque=null});$('c').addEventListener('pointercancel',()=>ax=toque=null);
 
 /* ---------- laço ---------- */
-let tela='vitrine',ant=performance.now(),qt=0,qn=0,lentos=0,leve=false,fpsAgora=0;const ideal=new T.Vector3(),mira=new T.Vector3();
+let tela='vitrine',ant=performance.now(),qt=0,qn=0,lentos=0,leve=false,fpsAgora=0,antMapa=0;const ideal=new T.Vector3(),mira=new T.Vector3();
 function quadro(t){requestAnimationFrame(quadro);const real=t-ant,dt=Math.min(.05,real/1000);ant=t;const w=innerWidth,h=innerHeight,z=R.getSize(new T.Vector2());if(z.x!==w||z.y!==h){R.setSize(w,h,false);cam.aspect=w/h}
 for(const a of[...anims]){a.t+=Math.min(50,real);const k=Math.min(1,a.t/a.ms);a.f(k);if(k===1){anims.delete(a);a.ok()}}
-if(tela==='nada')return;if(tela==='vitrine'){if(mostra){if(ax===null&&!calmo)giroV+=dt*.5;mostra.fora.rotation.y=giroV}const larg=w>h;cam.fov=30;cam.position.set(0,1.35,larg?5.6:5.5);cam.lookAt(0,larg?.1:.3,0);cam.updateProjectionMatrix();R.render(vitrine,cam);return}
+if(tela==='mapa'){if(!montado||(antMapa&&t-antMapa<30))return;const d=antMapa?Math.min(.1,(t-antMapa)/1000):0;antMapa=t;if(ax===null&&!calmo)giroV+=d*.07;const q=w/h,r=q<1?19:20;cam.fov=q<1?46:40;cam.position.set(Math.sin(giroV)*r*.62,r*.72,Math.cos(giroV)*r*.62);cam.lookAt(0,0,0);cam.setViewOffset(w,h,0,q<1?-h*.03:h*.04,w,h);cam.updateProjectionMatrix();R.render(mundo,cam);cam.clearViewOffset();return} // 30 quadros bastam aqui e poupam bateria
+if(tela==='vitrine'){if(mostra){if(ax===null&&!calmo)giroV+=dt*.5;mostra.fora.rotation.y=giroV}const larg=w>h;cam.fov=30;cam.position.set(0,1.35,larg?5.6:5.5);cam.lookAt(0,larg?.1:.3,0);cam.updateProjectionMatrix();R.render(vitrine,cam);return}
 for(let i=soltas.length;i--;){const p=soltas[i];p.t+=dt;p.v.y-=5.5*dt;p.s.position.addScaledVector(p.v,dt);if(p.s.position.y<.05)p.s.position.y=.05;p.s.scale.multiplyScalar(1-dt*.9);if(p.t>p.d){mundo.remove(p.s);soltas.splice(i,1)}}
 const p=pecas[foco];if(!p)return;const v=p.fora.position,o=fora(p.casa),q=w/h;cam.fov=42;if(tudo){mira.set(0,0,q<1?1.6:1.2);const d=Math.max(21,7.4/(.384*q)+5);ideal.set(0,d*.86,d*.5).applyAxisAngle(UP,olho).add(mira)}else{mira.copy(v).addScaledVector(o,-.7);mira.y=q<1?-.25:.2;ideal.copy(o).multiplyScalar(q<1?6.2:5.2).applyAxisAngle(UP,olho).add(v);ideal.y=q<1?5.6:4.2}
 const s=1-Math.exp(-dt*4);cam.position.lerp(ideal,s);const c=Math.hypot(cam.position.x+.9,cam.position.z+.3);if(c<4)cam.position.y=Math.max(cam.position.y,4.2+(4-c)*.7);alvo.lerp(mira,s);cam.lookAt(alvo);cam.updateProjectionMatrix();R.render(mundo,cam);

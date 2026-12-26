@@ -2,7 +2,7 @@
 import * as C from './cena.js';
 import { COR, GRUPO, CASA, CASAS, CARTAS, BONECOS } from './dados.js';
 import { novoJogo, age, robo, daVez, duracao, noLugarDeGente, mesmoTime, grupoCheio, aluguel, tabela, patrimonio, podeConstruir, podeVenderCasa, podeHipotecar, resgate, temCasa, xpDoNivel, nivel, RODADAS, FIANCA } from './regras.js';
-const VERSAO = 'v1.1.1', $ = i => document.getElementById(i), calmo = matchMedia('(prefers-reduced-motion:reduce)').matches, dorme = ms => new Promise(r => setTimeout(r, ms));
+const VERSAO = 'v1.1.2', $ = i => document.getElementById(i), calmo = matchMedia('(prefers-reduced-motion:reduce)').matches, dorme = ms => new Promise(r => setTimeout(r, ms));
 document.querySelectorAll('.versao').forEach(e => e.textContent = VERSAO);
 const mil = v => v.toLocaleString('pt-BR') + ' mil', din = v => '$ ' + Math.round(v * 1000).toLocaleString('pt-BR');
 const el = (t, x, c) => { const e = document.createElement(t); if (x != null) e.textContent = x; if (c) e.className = c; return e; }, bt = (x, f, c) => { const b = el('button', x, c); b.type = 'button'; b.onclick = f; return b; };
@@ -16,7 +16,7 @@ let eu = null, token = memo.le('sessao'), S = null, tela = '', treino = null;
 C.setSom(memo.le('som', true)); C.noite(false);
 
 /* ---------- telas ---------- */
-function mostra(t) { if (tela === t) return; tela = t; for (const i of ['entrada', 'inicio', 'sala', 'escolha', 'jogo']) $(i).hidden = i !== t; const comLogo = t === 'entrada' || t === 'inicio'; $('c').style.visibility = comLogo ? 'hidden' : ''; C.setTela(t === 'jogo' ? 'mesa' : comLogo ? 'nada' : 'vitrine'); if (t !== 'jogo') { $('carta').hidden = true; if (t !== 'escolha') C.vitrineMostra(memo.le('boneco', 'caju')).catch(() => {}); } versaoNova(); }
+function mostra(t) { if (tela === t) return; tela = t; for (const i of ['entrada', 'inicio', 'sala', 'escolha', 'jogo']) $(i).hidden = i !== t; if (t === 'jogo') C.setTela('mesa'); else { $('carta').hidden = true; if (t === 'escolha') C.setTela('vitrine'); else C.mapa(); } versaoNova(); }
 let avisoT; const avisa = (x, ms = 2200) => { $('aviso').textContent = x; $('aviso').classList.add('on'); clearTimeout(avisoT); avisoT = setTimeout(() => $('aviso').classList.remove('on'), ms); };
 const erro = x => tela === 'jogo' ? avisa(x) : $({ entrada: 'msgLogin', inicio: 'msgInicio', sala: 'msgSala', escolha: 'msgEsc' }[tela]).textContent = x;
 const F = $('folha'); let folhaNome = ''; const folha = (nome, tit, ...f) => { folhaNome = nome; F.replaceChildren(el('h2', tit), ...f); if (!F.open) F.showModal(); F.scrollTop = 0; }, fecha = () => { folhaNome = ''; F.close(); }; F.onclose = () => folhaNome = ''; F.onclick = e => { if (e.target === F && !['fim', 'proposta'].includes(folhaNome)) fecha(); }; F.oncancel = e => { if (folhaNome === 'fim') e.preventDefault(); };
@@ -66,7 +66,7 @@ function novoTreino() {
   const joga = (k, a) => { const { erro: e, ev } = age(sala.jogo, k, a, Math.random); if (e) return avisa(e); livre = Math.max(Date.now(), livre) + duracao(sala.jogo, ev); if (sala.jogo.fim) sala.fase = 'fim'; recebe(structuredClone(sala), ev); conta(); };
   treino = { fim: () => clearTimeout(t), manda(m) {
     if (m.t === 'boneco') { const l = BONECOS.filter(b => b.k !== m.k && b.nv < 50).sort(() => Math.random() - .5), nomes = ['Você', 'Seu Zeca', 'Dona Zefa', 'Bastião']; sala.lug = nomes.map((nome, i) => ({ id: i ? null : 0, nome, online: true, enf: i ? [] : m.enf })); sala.jogo = novoJogo({ modo: 'rapido', jogs: nomes.map((nome, i) => ({ nome, boneco: i ? l[i].k : m.k, robo: !!i })) }, Math.random); sala.fase = 'jogo'; livre = Date.now() + 5000; recebe(structuredClone(sala), [{ t: 'comeca' }]); conta(); }
-    if (m.t === 'jogar') joga(0, m.a); if (m.t === 'sair') { clearTimeout(t); treino = null; S = null; fila.length = 0; if (token && ws?.readyState === 1) ws.send(JSON.stringify({ t: 'oi' })); token ? inicio() : mostra('entrada'); } if (m.t === 'denovo') { sala.jogo = sala.lug = null; sala.fase = 'escolha'; sala.escolhas = {}; recebe(structuredClone(sala)); }
+    if (m.t === 'jogar') joga(0, m.a); if (m.t === 'sair') { clearTimeout(t); treino = null; S = montada = null; fila.length = 0; if (token && ws?.readyState === 1) ws.send(JSON.stringify({ t: 'oi' })); token ? inicio() : mostra('entrada'); } if (m.t === 'denovo') { sala.jogo = sala.lug = null; sala.fase = 'escolha'; sala.escolhas = {}; recebe(structuredClone(sala)); }
   } }; recebe(structuredClone(sala));
 }
 $('bTreino').onclick = $('bTreino2').onclick = novoTreino;
@@ -110,13 +110,14 @@ const cores = s => { const c = [0, 0]; return s.jogo.jog.map((p, i) => s.dupla ?
 async function roda() {
   if (animando) return; animando = true;
   try { while (fila.length) { const [s, ev] = fila.shift(); limite = s.resta == null ? 0 : Date.now() + s.resta; const chave = s.lug.map(l => l.id).join() + s.jogo.ordem + JSON.stringify(s.jogo.tiros), antes = S; S = s;
-    if (montada !== chave) { await monta(s, ev); montada = chave; if (!ev?.some(e => e.t === 'comeca')) { fim(); continue; } }
-    if (ev && !document.hidden && fila.length < 6) for (const e of ev) await anima(e, s, antes); else C.casasNaCena().forEach((c, j) => { if (c !== s.jogo.jog[j].casa && !s.jogo.jog[j].falido) C.leva(j, s.jogo.jog[j].casa); });
+    if (montada !== chave) { await monta(s, ev); if (S !== s) continue; montada = chave; if (!ev?.some(e => e.t === 'comeca')) { fim(); continue; } }
+    if (ev && !document.hidden && fila.length < 6) for (const e of ev) { await anima(e, s, antes); if (S !== s) break; } else C.casasNaCena().forEach((c, j) => { if (c !== s.jogo.jog[j].casa && !s.jogo.jog[j].falido) C.leva(j, s.jogo.jog[j].casa); });
+    if (S !== s) continue; // saiu da partida no meio da animação
     grana = s.jogo.jog.map(p => p.grana); C.titulos(s.jogo.tit, cores(s), s.lug.map(l => l.enf?.includes('hotel'))); fim(); } }
   catch (x) { console.error(x); erro('A internet falhou ao carregar a mesa. Feche e abra o jogo.'); } finally { animando = false; if (S?.jogo) pinta(); }
 }
 async function monta(s) {
-  $('bVou').textContent = 'Montando o tabuleiro…'; const c = cores(s); C.noite(enfs().includes('noite') && nivel(eu?.xp || 0) >= 40); await C.monta(s.jogo.jog.map((p, i) => ({ k: p.boneco, casa: p.casa, cor: c[i], enf: s.lug[i].enf, falido: p.falido }))); if (F.open) fecha();
+  $('bVou').textContent = 'Montando o tabuleiro…'; const c = cores(s); C.noite(enfs().includes('noite') && nivel(eu?.xp || 0) >= 40); await C.monta(s.jogo.jog.map((p, i) => ({ k: p.boneco, casa: p.casa, cor: c[i], enf: s.lug[i].enf, falido: p.falido }))); if (S !== s) return; if (F.open) fecha();
   grana = s.jogo.jog.map(p => p.grana); C.titulos(s.jogo.tit, c, s.lug.map(l => l.enf?.includes('hotel'))); mostra('jogo'); $('carta').hidden = true; C.setFoco(daVez(s.jogo)); chips();
 }
 const nome = j => j === meu() ? 'Você' : S.jogo.jog[j].nome, verbo = (j, a, b) => nome(j) + ' ' + (j === meu() ? a : b);
@@ -245,11 +246,11 @@ $('bAdmin').onclick = async () => { const p = el('p', 'Carregando…'), i = el('
 
 /* ---------- PWA: avisa da versão nova só fora da partida ---------- */
 let novo = null, adiou = false; const versaoNova = () => $('fxVersao').hidden = !novo || adiou || !['entrada', 'inicio'].includes(tela);
-if ('serviceWorker' in navigator) { const tinha = !!navigator.serviceWorker.controller; let ja = false; navigator.serviceWorker.addEventListener('controllerchange', () => { if (tinha && !ja) { ja = true; location.reload(); } }); navigator.serviceWorker.register('/sw.js').then(r => { const ve = () => { if (r.waiting && navigator.serviceWorker.controller) { novo = r.waiting; versaoNova(); } }; ve(); r.addEventListener('updatefound', () => r.installing?.addEventListener('statechange', ve)); setInterval(() => r.update().catch(() => {}), 18e5); }).catch(() => {}); }
+if ('serviceWorker' in navigator) { const tinha = !!navigator.serviceWorker.controller; let ja = false; navigator.serviceWorker.addEventListener('controllerchange', () => { if (tinha && !ja) { ja = true; location.reload(); } }); navigator.serviceWorker.register('/sw.js').then(r => { const ve = () => { if (r.waiting && navigator.serviceWorker.controller) { novo = r.waiting; versaoNova(); } }; ve(); r.addEventListener('updatefound', () => r.installing?.addEventListener('statechange', ve)); const busca = () => document.hidden || r.update().catch(() => {}); setInterval(busca, 3e5); document.addEventListener('visibilitychange', busca); }).catch(() => {}); }
 $('bAtualizar').onclick = () => { $('bAtualizar').textContent = 'Atualizando…'; novo.postMessage('atualizar'); }; $('bDepois').onclick = () => { adiou = true; versaoNova(); };
 
 /* ---------- abre ---------- */
-$('abreBarra').style.transform = 'scaleX(.6)'; await C.vitrineMostra(memo.le('boneco', 'caju')).catch(() => {}); $('abreBarra').style.transform = 'scaleX(1)';
+$('abreBarra').style.transform = 'scaleX(.6)'; await C.mapa(); $('abreBarra').style.transform = 'scaleX(1)';
 if (token) { conecta(); await Promise.race([new Promise(r => chegou = r), dorme(6000)]); if (!tela) eu ? inicio() : mostra('entrada'); } else { mostra('entrada'); if (new URLSearchParams(location.search).has('sala')) $('msgLogin').textContent = 'Entre ou crie uma conta para jogar nesta sala.'; }
 $('abrindo').hidden = true;
 if (location.hostname === 'localhost') window.__t = { C, S: () => S, fila, get animando() { return animando; } };

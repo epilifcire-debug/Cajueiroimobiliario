@@ -55,6 +55,7 @@ try {
   assert.equal((await db.query('select sum(xp)::int x from cajueiro_teste.usuarios')).rows[0].x, f.premios.reduce((a, p) => a + p.total, 0)); assert.equal((await db.query('select count(*)::int n from cajueiro_teste.salas')).rows[0].n, 0);
   console.log('partida ok: rodada', f.jogo.fim.rodada, 'XP', f.premios.map(p => p.total)); w.forEach(x => x.muda = null);
 
+  const solto = await liga(tk[1]); /* reabre a conexão */ solto.s = 0; m(solto, { t: 'oi' }); await ate(() => solto.s, 'oi de novo'); assert.equal(solto.erros.length, 0); w[1] = Object.assign(solto, { id: w[1].id });
   // robôs, reinício no meio, ausência e abandono
   m(w[3], { t: 'sair' }); m(w[2], { t: 'sair' }); m(w[0], { t: 'denovo' }); await ate(() => w[0].s?.fase === 'espera' && w[0].s.gente.length === 2, 'denovo'); m(w[0], { t: 'config', robos: 2, modo: 'completo' }); w.slice(0, 2).forEach(joga); m(w[0], { t: 'escolher' });
   await ate(() => w[0].s.jogo?.rodada >= 4, 'rodada 4', 20000); const antes = w[0].s.jogo.rodada; srv.kill('SIGTERM'); await new Promise(r => srv.on('exit', r)); await sobe(.002);

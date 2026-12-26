@@ -139,6 +139,7 @@ async function trata(eu, ws, m) {
     sala.gente.push(eu2); sala.robos = Math.min(sala.robos, 4 - sala.gente.length); if (sala.dupla) sala.robos = 4 - sala.gente.length;
     salas.set(sala.codigo, sala); ondeEsta.set(eu.id, sala.codigo); return avisa(sala);
   }
+  if (m.t === 'oi') return s ? avisa(s) : manda(ws, { t: 'sala', sala: null }); // voltou do treino: só quer saber onde está
   if (!s) return falha(ws, 'Você não está numa sala');
   if (m.t === 'sair') { sai(eu.id); return manda(ws, { t: 'sala', sala: null }); }
   if (m.t === 'frase') { if (!Number.isInteger(m.n) || m.n < 0 || m.n > 11 || Date.now() - (ws.frase || 0) < 1500) return; ws.frase = Date.now(); for (const id of naSala(s)) manda(conexoes.get(id), { t: 'frase', id: eu.id, n: m.n }); return; }
