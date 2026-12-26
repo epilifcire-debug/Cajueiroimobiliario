@@ -131,12 +131,13 @@ Ajustes de jogo, a partir de milhares de partidas simuladas. Nada mudou em model
 Pedidas pelo Eric:
 - **Dados** para escolher: cores diferentes, transparente, com efeito.
 - **Mesas**: Mata Atlântica, mesa de bar, madeira boa, ilha vulcânica.
+- **Mais bonecos** para escolher.
 - **Passe** para liberar bonecos (sem lucro com o Zé Peixe).
 
 Pendências conhecidas:
 - Recuperar senha por e-mail: falta configurar o SMTP.
 - Fotos próprias de Orlinha, Paróquia São José, Aruana, Orla do Pôr do Sol, Catamarã e Feira do Turista.
-- Teste em celulares de verdade (fluidez e volume).
+- Teste em celular mais simples (no do Eric, a Alta da 1.9.0 rodou lisa).
 
 Sugestões do Claude, ainda não aprovadas:
 - Dados e mesas liberados por nível.
