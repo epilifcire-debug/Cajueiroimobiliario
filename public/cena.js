@@ -100,15 +100,15 @@ function predios(v){const g=new T.Group();g.position.copy(v);for(let i=0;i<8;i++
 
 /* ---------- som ---------- */
 // tudo passa por um volume geral com limitador: alto o bastante para alto-falante de celular, sem estourar quando os sons se juntam
-let ac=null,geral=null,som=true;const VOLUME=5;
+let ac=null,geral=null,som=true;const VOLUME=8;
 function liga(){if(ac)return;ac=new(window.AudioContext||window.webkitAudioContext)();geral=ac.createGain();geral.gain.value=VOLUME;const l=ac.createDynamicsCompressor();l.threshold.value=-8;l.knee.value=6;l.ratio.value=12;l.attack.value=.002;l.release.value=.15;geral.connect(l).connect(ac.destination)}
 // ondas ao fundo: chiado filtrado que cresce e some devagar. Só começa depois de um toque, como os navegadores pedem
 let ondaG=null;function ondas(){try{liga();if(ac.state==='suspended'&&!document.hidden)ac.resume();if(!ondaG){const n=ac.sampleRate*6,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);let u=0;for(let i=0;i<n;i++){u=u*.97+(Math.random()*2-1)*.03;d[i]=u*5}for(let i=0;i<4e3;i++)d[i]=d[i]*i/4e3+d[n-4e3+i]*(1-i/4e3);ondaG=ac.createGain();ondaG.gain.value=0;ondaG.connect(geral);
 for(const [hz,per,vol] of [[900,.11,.5],[420,.073,.7]]){const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),l=ac.createOscillator(),lg=ac.createGain();s.buffer=b;s.loop=true;s.loopEnd=(n-4e3)/ac.sampleRate;f.type='lowpass';f.frequency.value=hz;g.gain.value=vol*.55;l.frequency.value=per;lg.gain.value=vol*.45;l.connect(lg).connect(g.gain);s.connect(f).connect(g).connect(ondaG);s.start(0,Math.random()*5);l.start()}}volOnda()}catch{}}
-const volOnda=()=>ondaG?.gain.setTargetAtTime(som?.03:0,ac.currentTime,.6);addEventListener('pointerdown',()=>ondas(),{once:true});document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume()});
+const volOnda=()=>ondaG?.gain.setTargetAtTime(som?.02:0,ac.currentTime,.6);addEventListener('pointerdown',()=>ondas(),{once:true});document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume()});
 
 // sorte: fanfarra com palmas; revés: trombone triste. Tudo sintetizado, sem arquivo de áudio
-export function musica(bom){if(!som)return;try{liga();if(ac.state==='suspended')ac.resume();const t0=ac.currentTime+.03,sai=ac.createDynamicsCompressor(),lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=bom?3200:1100;lp.connect(sai).connect(geral);
+export function musica(bom){if(!som)return;try{liga();if(ac.state==='suspended')ac.resume();const t0=ac.currentTime+.03,sai=ac.createDynamicsCompressor(),nv=ac.createGain(),lp=ac.createBiquadFilter();nv.gain.value=.15;lp.type='lowpass';lp.frequency.value=bom?3200:1100;lp.connect(sai).connect(nv).connect(geral);
 const n=(f,t,d,v,cai=1,treme=0)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sawtooth';o.frequency.setValueAtTime(f*(bom?1:1.03),t);o.frequency.exponentialRampToValueAtTime(f*cai,t+d);if(treme){const l=ac.createOscillator(),q=ac.createGain();l.frequency.value=6;q.gain.value=f*treme;l.connect(q).connect(o.frequency);l.start(t);l.stop(t+d)}g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.03);g.gain.setValueAtTime(v,t+d*.65);g.gain.linearRampToValueAtTime(.0001,t+d);o.connect(g).connect(lp);o.start(t);o.stop(t+d+.02)};
 if(!bom){[[311,0,.36],[294,.42,.36],[277,.84,.36],[262,1.26,1.25]].forEach(([f,t,d],i)=>{n(f,t0+t,d,.2,i===3?.84:.97,i===3?.035:0);n(f/2,t0+t,d,.12,i===3?.84:.97,i===3?.035:0)});return}
 [[523,0,.13],[523,.15,.13],[523,.3,.13],[698,.45,.38],[587,.86,.16],[698,1.05,.16],[880,1.24,.95]].forEach(([f,t,d])=>{n(f,t0+t,d,.12);n(f*.75,t0+t,d,.07)});n(440,t0+1.24,.95,.08);n(349,t0+1.24,.95,.08);

@@ -120,6 +120,9 @@ Ajustes de jogo, a partir de milhares de partidas simuladas. Nada mudou em model
 - **Celular pequeno em pé** (até 620 px de altura): a ficha do lugar encolhe e os botões de compra cabem.
 - **Dica** de construir na primeira vez que a pessoa cai no próprio terreno (some depois; `dicaObra` no aparelho).
 
+## Versão 1.8.1 (26/12/2026)
+- **Som equilibrado:** a fanfarra da Sorte e o trombone do Revés (`nv` em `musica`) saíam no limite e os outros sons baixos; agora ficam próximos.
+
 ## Futuras atualizações possíveis (nada feito; só começar quando o Eric pedir)
 Pedidas pelo Eric:
 - **Dados** para escolher: cores diferentes, transparente, com efeito.
