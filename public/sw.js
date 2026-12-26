@@ -1,6 +1,6 @@
 // Trocar VERSAO a cada publicação (junto com VERSAO em app.js e package.json): é o que dispara o aviso de versão nova.
-const VERSAO = 'cajueiro-v1.3.0', FIXO = 'cajueiro-fixo-3';
-const APP = ['/', '/index.html', '/estilo.css', '/app.js', '/cena.js', '/maquetes.js', '/agua.js', '/vida.js', '/volta.js', '/desenhos.js', '/regras.js', '/dados.js', '/creditos.html', '/creditos.js', '/404.html', '/offline.html', '/manifest.webmanifest'], PESADO = ['/vendor/three.js', '/fonts/lilita.woff2', '/fonts/nunito.woff2', '/icons/icon-192.png', '/icons/logo.webp'];
+const VERSAO = 'cajueiro-v1.4.0', FIXO = 'cajueiro-fixo-3';
+const APP = ['/', '/index.html', '/estilo.css', '/app.js', '/cena.js', '/maquetes.js', '/agua.js', '/vida.js', '/volta.js', '/desenhos.js', '/cartas.js', '/regras.js', '/dados.js', '/creditos.html', '/creditos.js', '/404.html', '/offline.html', '/manifest.webmanifest'], PESADO = ['/vendor/three.js', '/fonts/lilita.woff2', '/fonts/nunito.woff2', '/icons/icon-192.png', '/icons/logo.webp'];
 self.addEventListener('install', e => e.waitUntil(Promise.all([caches.open(VERSAO).then(c => c.addAll(APP.map(u => new Request(u, { cache: 'reload' })))), caches.open(FIXO).then(c => c.addAll(PESADO))])));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSAO && k !== FIXO).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('message', e => { if (e.data === 'atualizar') self.skipWaiting(); });

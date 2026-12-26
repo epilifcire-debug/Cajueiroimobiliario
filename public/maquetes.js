@@ -107,6 +107,12 @@ export function maquetes() {
   txt.forEach((u, i) => { lx.fillStyle = ['#2F78B7', '#F2B632', '#D2272F', '#C04A9A', '#2C8F4A', '#8E6BB8', '#E8734A', '#F2B632', '#2F9BB0', '#2F78B7'][i]; lx.strokeText(u, ox, 162); lx.fillText(u, ox, 162); ox += tl[i]; });
   const lt = new T.CanvasTexture(lc); lt.colorSpace = T.SRGBColorSpace; const placa = new T.Mesh(new T.PlaneGeometry(1.5, .28), new T.MeshLambertMaterial({ map: lt, alphaTest: .5, side: T.DoubleSide })); placa.applyMatrix4(letreiro); placa.castShadow = true; tudo.add(placa);
 
+  // miniaturas do Tripo: [altura, giro até a frente olhar para +z]. Quando chega, a feita por código encolhe e some; se falhar, ela fica
+  for (const [n, [alt, giro]] of Object.entries({ catedral: [2.5, -PI / 2] })) Promise.all([fetch(`/m/marco_${n}.json`).then(r => { if (!r.ok) throw r.status; return r.json(); }), new T.TextureLoader().loadAsync(`/m/marco_${n}.webp`)]).then(([d, t]) => {
+    t.colorSpace = T.SRGBColorSpace; t.flipY = false; t.anisotropy = 8; const [ini, x, z, r] = partes[n], k = Object.keys(partes), fim = partes[k[k.indexOf(n) + 1]][0], o = new T.Mesh(lerMalha(d[0]), new T.MeshLambertMaterial({ map: t, color: new T.Color(1.6, 1.62, 1.66) }));
+    o.scale.setScalar(2 * alt); o.position.set(x, 0, z); o.rotation.y = r + giro; o.castShadow = o.receiveShadow = true; tudo.add(o); const p = g.attributes.position; p.array.fill(0, ini * 3, fim * 3); p.needsUpdate = true;
+  }).catch(() => {});
+
   // árvores do Eric (Tripo): a grande é o cajueiro do centro, com os cajus pendurados; a leve repete nos quarteirões
   Promise.all(['g', 'm'].map(k => fetch(`/m/arvore_${k}.json`).then(r => { if (!r.ok) throw r.status; return r.json(); }).then(d => lerMalha(d[0])))).then(([gr, le]) => {
     const mt = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }), caj = new T.Mesh(gr, mt), al = 3.3; caj.scale.setScalar(2 * al); caj.position.set(CAJ[0], -.03, CAJ[1]);

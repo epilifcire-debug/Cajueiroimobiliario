@@ -1,7 +1,7 @@
 // Desenhos das casas sem lugar: Início, Detenção, Feriado, Receita, Restituição e Sorte ou Revés. Feitos por código para este jogo.
 // Cada um é pensado numa caixa de 100 de largura; a altura muda entre casa comum (93) e canto (66).
 const PI = Math.PI, forma = (x, cor, f, traco, l = 1.6) => { x.beginPath(); f(); if (cor) { x.fillStyle = cor; x.fill(); } if (traco) { x.strokeStyle = traco; x.lineWidth = l; x.lineJoin = x.lineCap = 'round'; x.stroke(); } };
-const D = x => {
+export const D = x => {
   const pol = (cor, pts, t, l) => forma(x, cor, () => { pts.forEach(([a, b], i) => i ? x.lineTo(a, b) : x.moveTo(a, b)); x.closePath(); }, t, l), el = (cor, a, b, r, s = r, g = 0, t, l) => forma(x, cor, () => x.ellipse(a, b, r, s, g, 0, 2 * PI), t, l), ret = (cor, a, b, w, h, r = 0, t, l) => forma(x, cor, () => x.roundRect(a, b, w, h, r), t, l), lin = (cor, l, ...p) => forma(x, null, () => p.forEach(([a, b], i) => i ? x.lineTo(a, b) : x.moveTo(a, b)), cor, l), grad = (y0, y1, ...c) => { const g = x.createLinearGradient(0, y0, 0, y1); c.forEach((k, i) => g.addColorStop(i / (c.length - 1), k)); return g; }, em = (a, b, g, k, f) => { x.save(); x.translate(a, b); x.rotate(g); x.scale(k, k); f(); x.restore(); };
   const moeda = (a, b, r = 7) => { el('#C98A12', a, b + 1.4, r); el('#F7C531', a, b, r, r, 0, '#8A5A08', 1); el(null, a, b, r * .72, r * .72, 0, '#D99A1C', .9); x.fillStyle = '#8A5A08'; x.font = `800 ${r * 1.25}px "Nunito Sans",sans-serif`; x.textAlign = 'center'; x.fillText('$', a, b + r * .45); };
   return { pol, el, ret, lin, grad, em, moeda };

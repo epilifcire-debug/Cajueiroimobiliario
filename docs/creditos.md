@@ -8,5 +8,6 @@
 | Lilita One, Nunito Sans | Fontsource (Google Fonts) | OFL 1.1 | 26/12/2026 |
 | 28 fotos dos lugares | Wikimedia Commons, recortadas e com cor ajustada | arquivo, autor e licença de cada uma em `FOTOS` (public/dados.js), mostrados na carta do lugar e em /creditos.html | 26/12/2026 |
 | Sons, ondas, tabuleiro, marcos, desenhos das casas, carros, pessoas e textos | feitos por código para este jogo | EFCsys | 26/12/2026 |
+| Catedral 3D | arte do Eric (Gemini) e modelo gerado no Tripo | EFCsys | 26/12/2026 |
 
 Zé Peixe é homenagem a José Martins Ribeiro Nunes (1927–2012). Não vender nem pôr em passe pago.

@@ -248,5 +248,5 @@ export const nivel = x => { let n = 1; while (n < 50 && x >= xpDoNivel(n + 1)) n
 // o robô que cobre uma pessoa ausente não negocia nem dá dinheiro dela
 export const noLugarDeGente = a => a.t === 'mandar' ? null : a.t === 'propor' ? { t: 'rolar' } : a.t === 'aceitar' ? { t: 'recusar' } : a;
 // quanto dura, em ms, a animação dos acontecimentos (o robô e o relógio esperam por ela)
-const DURA = { dados: 1500, carta: 3200, recebe: 900, paga: 900, compra: 1000, preso: 1100, trocou: 1200, faliu: 1800, vez: 300, denovo: 300 };
+const DURA = { dados: 1500, carta: 4500, recebe: 900, paga: 900, compra: 1000, preso: 1100, trocou: 1200, faliu: 1800, vez: 300, denovo: 300 };
 export const duracao = (s, ev = []) => ev.reduce((t, e) => t + (e.t === 'anda' ? (e => 300 + (e.voa ? 600 + 150 : e.ms + 160))(BONECOS.find(b => b.k === s.jog[e.j].boneco).e) * (e.n ?? 1) : DURA[e.t] || 500), 0);

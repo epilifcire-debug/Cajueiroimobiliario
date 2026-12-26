@@ -1,9 +1,10 @@
 // Telas do Cajueiro. Recebe a mesa (do servidor ou do treino), anima os acontecimentos em ordem e só então mostra os botões.
 import * as C from './cena.js';
 import { COR, GRUPO, CASA, CASAS, FOTOS, CARTAS, BONECOS } from './dados.js';
+import { pintaCarta, revela } from './cartas.js';
 import { temArte, alturaArte, desenha } from './desenhos.js';
 import { novoJogo, age, robo, daVez, duracao, noLugarDeGente, mesmoTime, grupoCheio, aluguel, tabela, patrimonio, podeConstruir, maxObra, podeVenderCasa, podeHipotecar, resgate, temCasa, xpDoNivel, nivel, RODADAS, FIANCA } from './regras.js';
-const VERSAO = 'v1.3.0', $ = i => document.getElementById(i), calmo = matchMedia('(prefers-reduced-motion:reduce)').matches, dorme = ms => new Promise(r => setTimeout(r, ms));
+const VERSAO = 'v1.4.0', $ = i => document.getElementById(i), calmo = matchMedia('(prefers-reduced-motion:reduce)').matches, dorme = ms => new Promise(r => setTimeout(r, ms));
 document.querySelectorAll('.versao').forEach(e => e.textContent = VERSAO);
 const mil = v => v.toLocaleString('pt-BR') + ' mil', din = v => '$\u00a0' + Math.round(v * 1000).toLocaleString('pt-BR');
 const el = (t, x, c) => { const e = document.createElement(t); if (x != null) e.textContent = x; if (c) e.className = c; return e; }, bt = (x, f, c) => { const b = el('button', x, c); b.type = 'button'; b.onclick = f; return b; };
@@ -110,9 +111,9 @@ function recebe(sala, ev) {
 const cores = s => { const c = [0, 0]; return s.jogo.jog.map((p, i) => s.dupla ? DUPLA[p.time][c[p.time]++] : SOLO[i]); };
 async function roda() {
   if (animando) return; animando = true;
-  try { while (fila.length) { const [s, ev] = fila.shift(); limite = s.resta == null ? 0 : Date.now() + s.resta; const chave = s.lug.map(l => l.id).join() + s.jogo.ordem + JSON.stringify(s.jogo.tiros), antes = S; S = s;
+  try { while (fila.length) { const [s, ev] = fila.shift(); limite = s.resta == null ? 0 : Date.now() + s.resta; const chave = s.lug.map(l => l.id).join() + s.jogo.ordem + JSON.stringify(s.jogo.tiros), velho = S; S = s;
     if (montada !== chave) { await monta(s, ev); if (S !== s) continue; montada = chave; if (!ev?.some(e => e.t === 'comeca')) { fim(); continue; } }
-    if (ev && !document.hidden && fila.length < 6) for (const e of ev) { await anima(e, s, antes); if (S !== s) break; } else C.casasNaCena().forEach((c, j) => { if (c !== s.jogo.jog[j].casa && !s.jogo.jog[j].falido) C.leva(j, s.jogo.jog[j].casa); });
+    if (ev && !document.hidden && fila.length < 6) for (const e of ev) { await anima(e, s, velho); if (S !== s) break; } else C.casasNaCena().forEach((c, j) => { if (c !== s.jogo.jog[j].casa && !s.jogo.jog[j].falido) C.leva(j, s.jogo.jog[j].casa); });
     if (S !== s) continue; // saiu da partida no meio da animação
     grana = s.jogo.jog.map(p => p.grana); antes = []; saldo = []; C.titulos(s.jogo.tit, cores(s), s.lug.map(l => l.enf?.includes('hotel'))); fim(); } }
   catch (x) { console.error(x); erro('A internet falhou ao carregar a mesa. Feche e abra o jogo.'); } finally { animando = false; if (S?.jogo) pinta(); }
@@ -128,7 +129,9 @@ async function anima(e, s) {
     case 'comeca': { const ze = s.jogo.jog.findIndex(p => p.boneco === 'ze'); if (ze >= 0) { C.setFoco(ze); C.festa(ze, 'gota', 30); C.toca([196, 247, 294], { d: .6 }); avisa(`Lenda do Rio Sergipe: Zé Peixe chegou com ${nome(ze)}!`, 2600); await dorme(2200); } avisa('Ordem do menor dado: ' + s.jogo.ordem.map(nome).join(', '), 3500); await dorme(1800); break; }
     case 'dados': chip(e.j); $('carta').hidden = true; $('status').textContent = verbo(e.j, 'jogou', 'jogou') + ' os dados'; $('acoes').replaceChildren(); await C.rola(e.j, e.d); $('status').textContent = `${nome(e.j)}: ${e.d[0]} + ${e.d[1]} = ${e.d[0] + e.d[1]}` + (e.d[0] === e.d[1] ? ', dados iguais!' : ''); break;
     case 'anda': await C.anda(e.j, e.n); C.guardaDados(); mostraLugar(s.jogo.jog[e.j].casa === (e.de + e.n) % 40 ? s.jogo.jog[e.j].casa : (e.de + e.n) % 40, s); break;
-    case 'carta': { const [t, v] = CARTAS[e.n], bom = v > 0 || t.startsWith('Habeas'), c = $('carta'); c.replaceChildren(el('h3', bom ? 'Sorte!' : 'Revés'), el('p', t + '.')); if (v) c.append(el('p', (v > 0 ? 'Recebe ' : 'Paga ') + din(Math.abs(v)))); c.hidden = false; C.toca(bom ? [523, 659] : [220, 185], { d: .3 }); if (bom) C.festa(e.j, 'brilho', 10); await dorme(1900); break; }
+    case 'carta': { const [t, v] = CARTAS[e.n], bom = v > 0 || t.startsWith('Habeas'), c = $('carta'), titulo = bom ? 'Sorte!' : 'Revés', valor = v ? (v > 0 ? 'Recebe ' : 'Paga ') + din(Math.abs(v)) : ''; c.hidden = true;
+      await revela(e.n, { titulo, frase: t + '.', valor, quem: nome(e.j), bom, calmo, virou: () => { C.musica(bom); if (bom) C.festa(e.j, 'confete', 18); } });
+      const f = el('figure'), d = el('canvas'); f.className = 'vista'; d.width = 300; d.height = 198; pintaCarta(d.getContext('2d'), e.n, 2.3, 300); f.append(d); c.replaceChildren(f, el('h3', titulo), el('p', t + '.')); if (valor) c.append(el('p', valor)); c.hidden = tela !== 'jogo'; break; }
     case 'recebe': grana[e.j] += e.v; chips(); C.toca([660, 880], { d: .12 }); avisa(`${verbo(e.j, 'recebeu', 'recebeu')} ${din(e.v)}: ${e.m}`); await dorme(700); break;
     case 'paga': grana[e.j] -= e.v; if (e.para !== null) grana[e.para] += e.v; chips(); C.toca([240], { d: .15, tipo: 'square', v: .06 }); avisa(`${verbo(e.j, 'pagou', 'pagou')} ${din(e.v)}` + (e.para !== null ? ` para ${nome(e.para)}` : '') + `: ${e.m}`); await dorme(800); break;
     case 'compra': grana[e.j] = s.jogo.jog[e.j].grana; chips(); C.titulos(s.jogo.tit, cores(s), s.lug.map(l => l.enf?.includes('hotel'))); C.toca([392, 523, 659], { d: .22 }); C.festa(e.j, 'confete', 14); avisa(`${verbo(e.j, 'comprou', 'comprou')} ${CASAS[e.c].n}`); await dorme(900); break;

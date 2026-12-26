@@ -93,3 +93,8 @@ Aceito como está: pessoa conectada que deixa o robô jogar até o fim ganha XP.
 - **Casas sem lugar** têm desenho próprio em `desenhos.js`. A Receita Federal usa um leão: o símbolo oficial é marca do governo.
 - **Qualidade** (`setQualidade` em `cena.js`): Alta, Média e Baixa, salva no aparelho. Sem escolha, o jogo desce um nível sozinho abaixo de 30 quadros por segundo.
 - **Placar e painel** refeitos: anel do tempo da vez, coroa de quem está mais rico, fita com a cor dos lugares e o valor que entra ou sai.
+
+## Versão 1.4.0 (26/12/2026)
+- **Cartas** (`public/cartas.js`): uma cena animada por carta, na ordem de `CARTAS`, desenhada por código. A carta mostra o verso, vira e fica 4 s (tocar fecha antes); depois resta o painel com o desenho parado. `DURA.carta` acompanha esse tempo. Sorte toca fanfarra com palmas e Revés trombone triste (`musica` em `cena.js`).
+- **Catedral** em 3D do Tripo, a partir de arte do Eric no Gemini (`m/marco_catedral.*`); se não carregar, fica a feita por código.
+- **Correção**: desde a 1.3.0 aparecia "A internet falhou ao carregar a mesa" a cada jogada; era um nome repetido (`antes`) em `app.js`, não a internet.
