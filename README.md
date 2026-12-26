@@ -5,6 +5,7 @@ Jogo de tabuleiro 3D online de comprar os pontos turísticos de Aracaju. De 2 a 
 - `public/regras.js`: regras puras, usadas pelo servidor, pelo treino sem conta e pelos testes. `public/dados.js`: casas, cartas e bonecos.
 - `server.mjs`: arquivos, salas, relógio, robôs e XP. `lib/conta.mjs`: contas. `lib/db.mjs` e `db/`: banco e migrações.
 - `public/app.js`: telas. `public/cena.js`: 3D.
+- **Antes de alterar, leia `CLAUDE.md`**: quem cuida de cada parte, passos e recados entre as conversas.
 - Projeto e decisões: `docs/projetos/cajueiro-imobiliario.md`. Créditos: `docs/creditos.md`.
 
 ## Shard Cloud
