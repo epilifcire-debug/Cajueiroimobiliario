@@ -99,12 +99,16 @@ Aceito como está: pessoa conectada que deixa o robô jogar até o fim ganha XP.
 - **Catedral** em 3D do Tripo, a partir de arte do Eric no Gemini (`m/marco_catedral.*`); se não carregar, fica a feita por código.
 - **Correção**: desde a 1.3.0 aparecia "A internet falhou ao carregar a mesa" a cada jogada; era um nome repetido (`antes`) em `app.js`, não a internet.
 
+## Versão 1.5.0 (26/12/2026)
+- **Museu, Arcos, Ponte, Caranguejo e Coqueiro** do Tripo, das artes do Eric no Gemini. Cada um tem duas malhas em `public/m`: `marco_<nome>.json` (detalhada, só na Alta) e `marco_<nome>_b.json` (leve, Média e Baixa). Se não carregar, fica a feita por código.
+- **Coqueirinhos** no lugar das arvorezinhas dos quarteirões; na Baixa aparecem 20 dos 35.
+
 ## Futuras atualizações possíveis (nada feito; só começar quando o Eric pedir)
 Pedidas pelo Eric:
 - **Dados** para escolher: cores diferentes, transparente, com efeito.
 - **Mesas**: Mata Atlântica, mesa de bar, madeira boa, ilha vulcânica.
 - **Passe** para liberar bonecos (sem lucro com o Zé Peixe).
-- **Miniaturas do Tripo**: Museu, Arcos, Ponte, Caranguejo e Coqueiro (modelos gerados; faltam os arquivos GLB).
+- **Cajueiro do centro** no mesmo nível das outras miniaturas (falta a arte do Gemini).
 
 Pendências conhecidas:
 - Recuperar senha por e-mail: falta configurar o SMTP.

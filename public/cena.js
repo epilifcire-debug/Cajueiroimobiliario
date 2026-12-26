@@ -72,7 +72,7 @@ const buscaFotos=()=>Promise.all(Object.keys(FOTOS).map(i=>new Promise(ok=>{cons
 function montaMundo(){
 mundo.add(agua());malha(mundo,new T.CylinderGeometry(12.5,14,.6,56),mat('#E3C48C'),0,-.85);
 const B=new T.BoxGeometry(2*H+.5,.55,2*H+.5);malha(mundo,B,mat('#7A4A22'),0,-.285);pintaTabuleiro();buscaFotos();const topo=malha(mundo,new T.PlaneGeometry(2*H,2*H),new T.MeshLambertMaterial({map:topoT}));topo.rotation.x=-Math.PI/2;topo.castShadow=false;
-maquete=maquetes();mundo.add(maquete);cidade=vida();mundo.add(cidade.tudo);maquete.userData.nivel(qual);cidade.nivel(qual);move(0)}
+maquete=maquetes(qual);mundo.add(maquete);cidade=vida();mundo.add(cidade.tudo);maquete.userData.nivel(qual);cidade.nivel(qual);move(0)}
 // ondas, carros e gente. Quem estiver onde um dado parou some até ele sair
 let cidade=null;const perto=(x,z)=>dados.some(d=>d.visible&&d.position.y<.6&&Math.abs(d.position.x-x)<.45&&Math.abs(d.position.z-z)<.45),move=dt=>{if(!cidade||calmo&&dt)return;correnteza(dt);cidade.anda(dt,perto)};
 /* casas, hotéis e marca do dono: tudo em malhas repetidas, para não pesar */
