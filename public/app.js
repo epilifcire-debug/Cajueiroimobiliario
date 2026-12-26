@@ -2,7 +2,7 @@
 import * as C from './cena.js';
 import { COR, GRUPO, CASA, CASAS, CARTAS, BONECOS } from './dados.js';
 import { novoJogo, age, robo, daVez, duracao, noLugarDeGente, mesmoTime, grupoCheio, aluguel, tabela, patrimonio, podeConstruir, podeVenderCasa, podeHipotecar, resgate, temCasa, xpDoNivel, nivel, RODADAS, FIANCA } from './regras.js';
-const VERSAO = 'v1.1.0', $ = i => document.getElementById(i), calmo = matchMedia('(prefers-reduced-motion:reduce)').matches, dorme = ms => new Promise(r => setTimeout(r, ms));
+const VERSAO = 'v1.1.1', $ = i => document.getElementById(i), calmo = matchMedia('(prefers-reduced-motion:reduce)').matches, dorme = ms => new Promise(r => setTimeout(r, ms));
 document.querySelectorAll('.versao').forEach(e => e.textContent = VERSAO);
 const mil = v => v.toLocaleString('pt-BR') + ' mil', din = v => '$ ' + Math.round(v * 1000).toLocaleString('pt-BR');
 const el = (t, x, c) => { const e = document.createElement(t); if (x != null) e.textContent = x; if (c) e.className = c; return e; }, bt = (x, f, c) => { const b = el('button', x, c); b.type = 'button'; b.onclick = f; return b; };
@@ -16,7 +16,7 @@ let eu = null, token = memo.le('sessao'), S = null, tela = '', treino = null;
 C.setSom(memo.le('som', true)); C.noite(false);
 
 /* ---------- telas ---------- */
-function mostra(t) { if (tela === t) return; tela = t; for (const i of ['entrada', 'inicio', 'sala', 'escolha', 'jogo']) $(i).hidden = i !== t; C.setTela(t === 'jogo' ? 'mesa' : 'vitrine'); if (t !== 'jogo') { $('carta').hidden = true; if (t !== 'escolha') C.vitrineMostra(memo.le('boneco', 'caju')).catch(() => {}); } versaoNova(); }
+function mostra(t) { if (tela === t) return; tela = t; for (const i of ['entrada', 'inicio', 'sala', 'escolha', 'jogo']) $(i).hidden = i !== t; const comLogo = t === 'entrada' || t === 'inicio'; $('c').style.visibility = comLogo ? 'hidden' : ''; C.setTela(t === 'jogo' ? 'mesa' : comLogo ? 'nada' : 'vitrine'); if (t !== 'jogo') { $('carta').hidden = true; if (t !== 'escolha') C.vitrineMostra(memo.le('boneco', 'caju')).catch(() => {}); } versaoNova(); }
 let avisoT; const avisa = (x, ms = 2200) => { $('aviso').textContent = x; $('aviso').classList.add('on'); clearTimeout(avisoT); avisoT = setTimeout(() => $('aviso').classList.remove('on'), ms); };
 const erro = x => tela === 'jogo' ? avisa(x) : $({ entrada: 'msgLogin', inicio: 'msgInicio', sala: 'msgSala', escolha: 'msgEsc' }[tela]).textContent = x;
 const F = $('folha'); let folhaNome = ''; const folha = (nome, tit, ...f) => { folhaNome = nome; F.replaceChildren(el('h2', tit), ...f); if (!F.open) F.showModal(); F.scrollTop = 0; }, fecha = () => { folhaNome = ''; F.close(); }; F.onclose = () => folhaNome = ''; F.onclick = e => { if (e.target === F && !['fim', 'proposta'].includes(folhaNome)) fecha(); }; F.oncancel = e => { if (folhaNome === 'fim') e.preventDefault(); };

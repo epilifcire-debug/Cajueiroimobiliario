@@ -18,7 +18,8 @@ input{font:16px 'Nunito Sans',system-ui,sans-serif;width:100%;min-height:48px;bo
 .rola{overflow-y:auto;overscroll-behavior:contain;max-height:min(72dvh,620px)}
 .pe{display:flex;justify-content:space-between;gap:10px;font-size:13px;margin-top:8px;color:var(--tinta2)}.pe a{color:inherit;font-weight:700}
 .duas{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pilha{display:grid;gap:8px}.msg{color:var(--erro);font-weight:700;font-size:15px;margin-top:6px}.msg:empty{display:none}
-.nome{color:#fff;font-size:clamp(32px,9vw,46px);text-align:center}.sub{color:#fff;text-align:center;margin-top:4px}
+.nome{color:#fff;font-size:clamp(32px,9vw,46px);text-align:center}.marca{flex:0 1 min(62vw,267px);min-height:0}.marca img{display:block;width:100%;height:100%;object-fit:contain}.marca~.painel{flex-shrink:0}#abrindo .marca img{width:min(82vw,400px);height:auto}
+.sub{color:#fff;text-align:center;margin-top:4px}
 .abas{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;background:var(--areia2);border-radius:14px;padding:4px}.abas button{background:none;min-height:44px;padding:0 6px}.abas [aria-pressed=true]{background:#fff}
 .barra{height:12px;border-radius:6px;background:#D9BC82;overflow:hidden}.barra i{display:block;height:100%;width:100%;background:var(--caju);transform-origin:left;transition:transform .8s}
 .gente{list-style:none;margin:10px 0;padding:0;display:grid;gap:6px}.gente li{display:flex;align-items:center;gap:8px;background:#FFF7E3;border-radius:12px;padding:8px 12px;min-height:44px}.gente small{margin-left:auto;color:var(--tinta2)}
@@ -48,7 +49,7 @@ dialog{border:0;border-radius:18px;background:var(--areia);color:var(--tinta);pa
 @media(min-width:900px){#jogo .painel{max-width:460px}.album{grid-template-columns:repeat(4,1fr)}}
 @media(max-height:560px){.sub{display:none}.nome{font-size:28px}}
 /* celular deitado: a carta vai para a esquerda e os botões para a direita, sem tapar a mesa */
-@media(max-height:560px) and (orientation:landscape){.tela .painel{max-width:380px;margin-right:0}.tela .rola{max-height:calc(100dvh - 24px)}#jogs{max-width:400px;margin-left:0}#carta{position:fixed;left:calc(14px + env(safe-area-inset-left));bottom:calc(10px + env(safe-area-inset-bottom));width:min(44vw,360px);margin:0!important;padding:10px 14px}#jogo .duas,#acoes{gap:6px}}
+@media(max-height:560px) and (orientation:landscape){.tela .painel{max-width:380px;margin-right:0}.tela .rola{max-height:calc(100dvh - 24px)}#jogs{max-width:400px;margin-left:0}.tela .marca{position:fixed;left:calc(14px + env(safe-area-inset-left));top:0;bottom:0;width:calc(100vw - 430px)}#carta{position:fixed;left:calc(14px + env(safe-area-inset-left));bottom:calc(10px + env(safe-area-inset-bottom));width:min(44vw,360px);margin:0!important;padding:10px 14px}#jogo .duas,#acoes{gap:6px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 /* tela do código: padrão EFCsys (skill recuperar-senha), nas cores do app */
 .otp{--otp-fonte:'Lilita One',sans-serif;--otp-fundo:#FFFAEC;--otp-borda:#B99A62;--otp-texto:#33200F;--otp-destaque:#1F8A8C;--otp-destaque-sombra:rgba(31,138,140,.25);--otp-respira:#1F8A8C;--otp-erro:#D9456B;--otp-erro-fundo:#FDE6EC;--otp-erro-texto:#9C1F4A;--otp-ok:#2C8F4A;--otp-ok-fundo:#E4F4E6;--otp-ok-texto:#1C6B34;--otp-ok-sombra:rgba(44,143,74,.2)}
