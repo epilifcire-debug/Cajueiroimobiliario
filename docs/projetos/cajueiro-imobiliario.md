@@ -99,6 +99,21 @@ Aceito como está: pessoa conectada que deixa o robô jogar até o fim ganha XP.
 - **Catedral** em 3D do Tripo, a partir de arte do Eric no Gemini (`m/marco_catedral.*`); se não carregar, fica a feita por código.
 - **Correção**: desde a 1.3.0 aparecia "A internet falhou ao carregar a mesa" a cada jogada; era um nome repetido (`antes`) em `app.js`, não a internet.
 
-## Ideias para depois (Eric, 26/12/2026; nada feito ainda)
-- **Dados** para escolher: cores diferentes, transparente, com algum efeito.
-- **Mesas/cenários** no lugar da ilha com o mar em volta: Mata Atlântica, mesa de bar, mesa de madeira boa, ilha vulcânica.
+## Futuras atualizações possíveis (nada feito; só começar quando o Eric pedir)
+Pedidas pelo Eric:
+- **Dados** para escolher: cores diferentes, transparente, com efeito.
+- **Mesas**: Mata Atlântica, mesa de bar, madeira boa, ilha vulcânica.
+- **Passe** para liberar bonecos (sem lucro com o Zé Peixe).
+- **Miniaturas do Tripo**: Museu, Arcos, Ponte, Caranguejo e Coqueiro (modelos gerados; faltam os arquivos GLB).
+
+Pendências conhecidas:
+- Recuperar senha por e-mail: falta configurar o SMTP.
+- Fotos próprias de Orlinha, Paróquia São José, Aruana, Orla do Pôr do Sol, Catamarã e Feira do Turista.
+- Teste em celulares de verdade (fluidez e volume).
+
+Sugestões do Claude, ainda não aprovadas:
+- Dados e mesas liberados por nível.
+- Eventos de época: São João e Pré-Caju, com enfeites e cartas próprias.
+- Ranking e conquistas.
+- Convite da sala pelo WhatsApp.
+- Boneco Caju igual ao da logo.
