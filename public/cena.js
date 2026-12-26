@@ -1,6 +1,7 @@
 // Cena 3D: vitrine dos bonecos e mesa. Só desenha; quem decide é regras.js.
 import * as T from 'three';
-import {COR,CASAS,BONECOS} from './dados.js';
+import {COR,CASAS,BONECOS,FOTOS} from './dados.js';
+import {maquetes,lerMalha} from './maquetes.js';
 const $=i=>document.getElementById(i),calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const espera=ms=>new Promise(r=>setTimeout(r,ms));
 let R;try{R=new T.WebGLRenderer({canvas:$('c'),antialias:true})}catch{document.getElementById('erro3d').hidden=false;throw new Error('sem WebGL')}
@@ -16,12 +17,9 @@ const anima=(ms,f)=>new Promise(ok=>{anims.add({t:0,ms:Math.max(1,ms*ritmo),f,ok
 const suave=k=>k<.5?2*k*k:1-(2-2*k)**2/2;
 
 /* ---------- bonecos ---------- */
-const cache={},bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer;
+const cache={};
 const carrega=k=>cache[k]??=(async()=>{const [r,tx]=await Promise.all([fetch(`/m/${k}.json`).then(r=>{if(!r.ok)throw r.status;return r.json()}),new T.TextureLoader().loadAsync(`/m/${k}.webp`)]);const d=r[0];
-tx.colorSpace=T.SRGBColorSpace;tx.flipY=false;tx.anisotropy=4;const g=new T.BufferGeometry();
-g.setAttribute('position',new T.InterleavedBufferAttribute(new T.InterleavedBuffer(new Int16Array(bytes(d.p)),4),3,0,true));
-g.setAttribute('normal',new T.InterleavedBufferAttribute(new T.InterleavedBuffer(new Int8Array(bytes(d.n)),4),3,0,true));
-g.setAttribute('uv',new T.BufferAttribute(new Uint16Array(bytes(d.u)),2,true));g.setIndex(new T.BufferAttribute(new Uint16Array(bytes(d.i)),1));
+tx.colorSpace=T.SRGBColorSpace;tx.flipY=false;tx.anisotropy=4;const g=lerMalha(d);
 return{g,m:new T.MeshLambertMaterial({map:tx}),h:d.h}})().catch(e=>{delete cache[k];throw e});
 const ouro=new T.MeshPhongMaterial({color:'#F2B21D',specular:'#FFF3C0',shininess:70,emissive:'#5A3600'});
 async function boneco(b,enf=[]){const a=await carrega(b.k),fora=new T.Group(),dentro=new T.Group(),m=new T.Mesh(a.g,b.k==='caju'&&enf.includes('dourado')?ouro:a.m);m.scale.setScalar(2);m.castShadow=true;m.frustumCulled=false;dentro.add(m);fora.add(dentro);return{b,fora,dentro,h:a.h}}
@@ -38,40 +36,36 @@ export function noite(v){const c=v?'#0E2E4A':'#2A9A9B';mundo.background.set(c);m
 const Q=1.7,W=1.1,H=6.65,LADO=[[0,1],[-1,0],[0,-1],[1,0]],eixo=H-Q/2;
 const pos=i=>{const s=(i%40)/10|0,k=i%10,d=k?Q/2+W*(k-.5):0,[ox,oz]=LADO[s],v=new T.Vector3(ox*eixo,0,oz*eixo),q=LADO[(s+3)%4];v.x+=q[0]*(eixo-d);v.z+=q[1]*(eixo-d);return v};
 const fora=i=>{const s=(i%40)/10|0,o=LADO[s];if(i%10)return new T.Vector3(o[0],0,o[1]);const a=LADO[(s+3)%4];return new T.Vector3(o[0]+a[0],0,o[1]+a[1]).normalize()};
-function pintaTabuleiro(){const N=2048,E=N/(2*H),c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');
+// tela menor e aparelho com pouca memória ganham um tabuleiro mais leve
+const N=Math.min(R.capabilities.maxTextureSize,navigator.deviceMemory<4?2048:Math.min(screen.width,screen.height)<700?3072:4096),tela2=document.createElement('canvas'),topoT=new T.CanvasTexture(tela2);topoT.colorSpace=T.SRGBColorSpace;topoT.anisotropy=8;
+function pintaTabuleiro(fotos={}){const E=N/(2*H),e=N/2048,x=tela2.getContext('2d');tela2.width=tela2.height=N;x.imageSmoothingQuality='high';
 x.fillStyle='#EFD9A4';x.fillRect(0,0,N,N);const m0=Q*E,mi=N-2*m0;x.save();x.beginPath();x.rect(m0,m0,mi,mi);x.clip();
-// centro: rio, areia e o quadriculado de ruas do Centro
-x.fillStyle='#8DBF6B';x.fillRect(m0,m0,mi,mi);x.strokeStyle='#DCC48D';x.lineWidth=9;for(let i=0;i<13;i++){x.beginPath();x.moveTo(m0+i*mi/12,m0);x.lineTo(m0+i*mi/12,N);x.moveTo(m0,m0+i*mi/12);x.lineTo(N,m0+i*mi/12);x.stroke()}
-x.beginPath();x.moveTo(N*.82,0);x.bezierCurveTo(N*.6,N*.3,N*.78,N*.52,N*.62,N);x.lineTo(N,N);x.lineTo(N,0);x.fillStyle='#F2DDA6';x.fill();x.beginPath();x.moveTo(N*.87,0);x.bezierCurveTo(N*.65,N*.3,N*.83,N*.52,N*.67,N);x.lineTo(N,N);x.lineTo(N,0);x.fillStyle='#3BA3AB';x.fill();x.restore();
+// centro: gramado, ruas do quadriculado, calçadão, areia e rio
+let s=11;const rnd=()=>(s=s*16807%2147483647)/2147483647,pinga=(n,cs,t,f)=>{for(let i=0;i<n;i++){x.fillStyle=cs[i%cs.length];const a=m0+rnd()*mi,b=m0+rnd()*mi,r=t*(.5+rnd())*e;x.beginPath();x.ellipse(a,b,r,r*f,rnd()*3,0,7);x.fill()}};
+x.fillStyle='#86BB62';x.fillRect(m0,m0,mi,mi);pinga(2600,['#7DB35A','#90C46C','#99CB74','#79AE57'],9,.6);pinga(260,['#F7E9A8','#F3C6D2','#fff'],2.2,1);
+const ruas=(l,c,d=[])=>{x.strokeStyle=c;x.lineWidth=l*e;x.setLineDash(d.map(v=>v*e));for(let i=0;i<13;i++){x.beginPath();x.moveTo(m0+i*mi/12,m0);x.lineTo(m0+i*mi/12,N);x.moveTo(m0,m0+i*mi/12);x.lineTo(N,m0+i*mi/12);x.stroke()}x.setLineDash([])};ruas(24,'#D9CDB2');ruas(17,'#8E8B86');ruas(1.6,'#F4E7B8',[9,8]);
+const margem=(d,c,l,cs)=>{x.beginPath();x.moveTo(N*(.87-d),0);x.bezierCurveTo(N*(.65-d),N*.3,N*(.83-d),N*.52,N*(.67-d),N);if(cs){x.strokeStyle=c;x.lineWidth=l*e;x.stroke();return}x.lineTo(N,N);x.lineTo(N,0);x.fillStyle=c;x.fill()};
+margem(.064,'#F7F1E2');margem(.06,'#3E3A36',5,1);x.setLineDash([14*e,14*e]);margem(.055,'#3E3A36',7,1);x.setLineDash([]);margem(.05,'#F3DDA4');x.save();margem(.048,'#F3DDA4');x.clip();pinga(5200,['#E6CB8C','#FBEBC0','#DDBF80'],1.7,1);x.restore();
+margem(.006,'#E2C68B');const ag=x.createLinearGradient(N*.7,0,N*.88,0);ag.addColorStop(0,'#5FC4BE');ag.addColorStop(.5,'#36A3AE');ag.addColorStop(1,'#1F8298');margem(0,ag);x.save();margem(0,ag);x.clip();
+x.lineCap='round';for(let i=0;i<420;i++){const a=N*.66+rnd()*N*.24,b=m0+rnd()*mi,w=(8+rnd()*20)*e;x.strokeStyle=`rgba(255,255,255,${.08+rnd()*.2})`;x.lineWidth=(1.4+rnd()*1.4)*e;x.beginPath();x.moveTo(a,b);x.quadraticCurveTo(a+w/2,b-5*e,a+w,b);x.stroke()}x.restore();
+margem(-.004,'rgba(255,255,255,.9)',5,1);margem(-.015,'rgba(255,255,255,.5)',3,1);x.lineCap='butt';x.restore();
 const quebra=(t,w)=>{const o=[''];for(const p of t.split(' ')){const a=(o.at(-1)+' '+p).trim();x.measureText(a).width>w&&o.at(-1)?o.push(p):o[o.length-1]=a}return o};
-CASAS.forEach((k,i)=>{const p=pos(i),canto=i%10===0,w=(canto?Q:W)*E,h=Q*E;x.save();x.translate((p.x+H)*E,(p.z+H)*E);x.rotate((i/10|0)*Math.PI/2);
-x.fillStyle=canto?'#F6C667':k.s?'#CFE8B4':k.c?'#D6E9EE':'#FFF7E3';x.fillRect(-w/2,-h/2,w,h);x.strokeStyle='#5A3A1C';x.lineWidth=5;x.strokeRect(-w/2,-h/2,w,h);
-if(k.g!==undefined){x.fillStyle=COR[k.g];x.fillRect(-w/2+2,-h/2+2,w-4,h*.2)}x.fillStyle='#33200F';x.textAlign='center';
-let z=canto?34:25;x.font=`${z}px "Lilita One",sans-serif`;let l=quebra(k.n,w-14);while(l.some(t=>x.measureText(t).width>w-10)&&z>15){x.font=`${--z}px "Lilita One",sans-serif`;l=quebra(k.n,w-14)}
-const y0=canto?-(l.length-1)*z/2:-h*.12;l.forEach((t,j)=>x.fillText(t,0,y0+j*z*1.05+z*.35));
-if(k.s){x.font='74px "Lilita One",sans-serif';x.fillStyle='#2C8F4A';x.fillText('?',0,h*.4)}
-if(k.p){x.font='800 24px "Nunito Sans",sans-serif';x.fillText('$ '+k.p+' mil',0,h*.43)}x.restore()});
-x.strokeStyle='#5A3A1C';x.lineWidth=10;x.strokeRect(m0,m0,mi,mi);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t}
+CASAS.forEach((k,i)=>{const p=pos(i),canto=i%10===0,w=(canto?Q:W)*E,h=Q*E,lado=k.p?1:0;x.save();x.translate((p.x+H)*E,(p.z+H)*E);x.rotate((i/10|0)*Math.PI/2);
+x.fillStyle=canto?'#F6C667':k.s?'#CFE8B4':k.c?'#D6E9EE':'#FFF7E3';x.fillRect(-w/2,-h/2,w,h);
+if(k.g!==undefined){x.fillStyle=COR[k.g];x.fillRect(-w/2,-h/2,w,h*.17)}
+if(lado){const y=-h/2+(k.c?0:h*.17),a=h*(k.c?.6:.45),f=fotos[i];if(f){const z=Math.max(w/f.width,a/f.height),l=w/z,b=a/z;x.drawImage(f,(f.width-l)/2,(f.height-b)/2,l,b,-w/2,y,w,a)}else{x.fillStyle='#BFD9DE';x.fillRect(-w/2,y,w,a)}x.fillStyle='#5A3A1C';x.fillRect(-w/2,y+a-1.5*e,w,3*e)}
+x.strokeStyle='#5A3A1C';x.lineWidth=5*e;x.strokeRect(-w/2,-h/2,w,h);x.fillStyle='#33200F';x.textAlign='center';
+let z=(canto?34:25)*e;const fonte=()=>x.font=`${z}px "Lilita One",sans-serif`,mw=w-14*e;fonte();let l=quebra(k.n,mw);while((l.some(t=>x.measureText(t).width>mw)||lado&&l.length*z>h*.235)&&z>12*e){z-=e*.5;fonte();l=quebra(k.n,mw)}
+const y0=canto?-(l.length-1)*z/2:lado?h*.255-(l.length-1)*z*.5:-h*.2;l.forEach((t,j)=>x.fillText(t,0,y0+j*z*1.02+z*.35));
+if(k.s){x.font=`${92*e}px "Lilita One",sans-serif`;x.fillStyle='#2C8F4A';x.fillText('?',0,h*.36)}
+if(k.p){x.font=`800 ${23*e}px "Nunito Sans",sans-serif`;x.fillText('$ '+k.p+' mil',0,h*.465)}x.restore()});
+x.strokeStyle='#5A3A1C';x.lineWidth=10*e;x.strokeRect(m0,m0,mi,mi);topoT.needsUpdate=true}
+// pinta na hora sem as fotos e repinta quando elas chegam: internet lenta ou foto que falhe não seguram o jogo
+const buscaFotos=()=>Promise.all(Object.keys(FOTOS).map(i=>new Promise(ok=>{const m=new Image;m.onload=()=>ok([i,m]);m.onerror=()=>ok([i,null]);m.src=`/lugares/${i}.webp`}))).then(l=>pintaTabuleiro(Object.fromEntries(l)));
 function montaMundo(){
 malha(mundo,new T.CircleGeometry(90,40),mar,0,-1.1).rotation.x=-Math.PI/2;malha(mundo,new T.CylinderGeometry(12.5,14,.6,56),mat('#E3C48C'),0,-.85);
-const B=new T.BoxGeometry(2*H+.5,.55,2*H+.5);malha(mundo,B,mat('#7A4A22'),0,-.285);const topo=malha(mundo,new T.PlaneGeometry(2*H,2*H),new T.MeshLambertMaterial({map:pintaTabuleiro()}));topo.rotation.x=-Math.PI/2;topo.castShadow=false;
-// cajueiro no centro
-const a=new T.Group();a.position.set(-.9,0,-.3);mundo.add(a);const tr=mat('#7B5230'),gal=(x,z,rx,rz,l)=>{const o=malha(a,new T.CylinderGeometry(.13,.24,l,8),tr,x,l/2,z);o.rotation.set(rx,0,rz)};gal(0,0,0,0,1.3);gal(.35,.1,.15,-.55,1.7);gal(-.35,-.1,-.2,.6,1.7);gal(0,.35,.55,.1,1.6);
-const fo=[mat('#3F8F3C',{flatShading:true}),mat('#56A548',{flatShading:true})];[[0,2.2,0,1.15],[1.05,1.9,.2,.85],[-1.05,1.95,-.2,.9],[.1,1.85,1.05,.85],[-.2,1.9,-1,.85],[.7,2.45,-.6,.7],[-.6,2.5,.55,.72]].forEach(([x,y,z,r],i)=>{malha(a,new T.IcosahedronGeometry(r,1),fo[i%2],x,y,z).scale.y=.72});
-const fr=[mat('#E4472A'),mat('#F29A2E')],ca=mat('#6B5536');for(let i=0;i<14;i++){const t=i*2.4,r=1.5+(i%3)*.22,x=Math.cos(t)*r,z=Math.sin(t)*r,y=1.5+(i%4)*.14;malha(a,new T.CylinderGeometry(.08,.14,.28,8),fr[i%2],x,y,z);malha(a,new T.SphereGeometry(.055,8,6),ca,x,y-.18,z).scale.set(1.3,.8,.8)}
-marcos()}
-function marcos(){const cr=mat('#F4EBD5'),az=mat('#3E7FB5'),te=mat('#B5482B'),g=(x,z,r,s=1)=>{const o=new T.Group();o.position.set(x,0,z);o.rotation.y=r;o.scale.setScalar(s);mundo.add(o);return o};
-// Arcos da Orla
-const ar=g(2.1,2.75,.35);for(let i=-1;i<2;i++){const o=malha(ar,new T.TorusGeometry(.42,.09,8,20,Math.PI),cr,i*.86,.42);malha(ar,new T.CylinderGeometry(.09,.1,.44,8),cr,i*.86-.42,.2);malha(ar,new T.CylinderGeometry(.09,.1,.44,8),cr,i*.86+.42,.2)}
-// Catedral
-const c=g(-3.3,-3.1,.5);malha(c,new T.BoxGeometry(.8,.8,1.3),cr,0,.4,-.2);const tl=malha(c,new T.CylinderGeometry(.01,.62,.4,4),te,0,1,-.2);tl.rotation.y=Math.PI/4;tl.scale.z=1.5;for(const s of[-1,1]){malha(c,new T.BoxGeometry(.3,1.35,.3),cr,s*.42,.67,.5);malha(c,new T.ConeGeometry(.22,.7,4),az,s*.42,1.68,.5).rotation.y=Math.PI/4}malha(c,new T.BoxGeometry(.22,.4,.04),mat('#6B4022'),0,.2,.47);
-// Ponte do Imperador
-const p=g(2.2,-2.6,-.35);malha(p,new T.BoxGeometry(.7,.1,2),mat('#C9B48A'),0,.12,.4);for(const s of[-1,1]){malha(p,new T.BoxGeometry(.18,.85,.22),cr,s*.32,.45,-.5);malha(p,new T.SphereGeometry(.1,10,8),cr,s*.32,.95,-.5);malha(p,new T.BoxGeometry(.05,.14,2),cr,s*.34,.24,.4)}malha(p,new T.BoxGeometry(.86,.13,.24),cr,0,.82,-.5);
-// Museu da Gente
-const m=g(-3.2,2.8,.35);malha(m,new T.BoxGeometry(1.7,.75,.9),mat('#F0C987'),0,.375);malha(m,new T.BoxGeometry(1.85,.09,1.05),cr,0,.79);malha(m,new T.BoxGeometry(.55,.95,.98),cr,0,.47,.02);malha(m,new T.ConeGeometry(.42,.28,4),te,0,1.08,.02).rotation.y=Math.PI/4;for(const x of[-.65,-.4,.4,.65])malha(m,new T.BoxGeometry(.13,.34,.03),az,x,.38,.46);
-// caranguejo da Passarela
-const k=g(2.45,.3,.4,.9),ve=mat('#D2412A');malha(k,new T.SphereGeometry(.4,16,10),ve,0,.4).scale.set(1.2,.6,.9);for(const s of[-1,1]){malha(k,new T.SphereGeometry(.17,10,8),ve,s*.6,.72,.2);malha(k,new T.CylinderGeometry(.05,.06,.4,6),ve,s*.52,.5,.12).rotation.z=-s*.5;malha(k,new T.SphereGeometry(.07,8,6),cr,s*.15,.75,.22);for(let i=0;i<3;i++)malha(k,new T.CylinderGeometry(.035,.03,.45,6),ve,s*.52,.2,-.2+i*.18).rotation.z=s*.5}
-}
+const B=new T.BoxGeometry(2*H+.5,.55,2*H+.5);malha(mundo,B,mat('#7A4A22'),0,-.285);pintaTabuleiro();buscaFotos();const topo=malha(mundo,new T.PlaneGeometry(2*H,2*H),new T.MeshLambertMaterial({map:topoT}));topo.rotation.x=-Math.PI/2;topo.castShadow=false;
+mundo.add(maquetes())}
 /* casas, hotéis e marca do dono: tudo em malhas repetidas, para não pesar */
 const lote=(g,n,m=mat('#fff'))=>{const o=new T.InstancedMesh(g,m,n);o.count=0;o.castShadow=true;o.frustumCulled=false;mundo.add(o);return o};
 const casaI=lote(new T.BoxGeometry(.17,.16,.2),88),telhaI=lote(new T.ConeGeometry(.15,.12,4),88),hotelI=lote(new T.BoxGeometry(.42,.46,.26),22),topoI=lote(new T.ConeGeometry(.3,.14,4),22),donoI=lote(new T.BoxGeometry(W*.86,.07,.17),40);

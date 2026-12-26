@@ -28,7 +28,7 @@ export function novoJogo({ modo = 'rapido', dupla = false, jogs }, rnd) {
 export const daVez = s => s.ordem[s.vez];
 export const mesmoTime = (s, a, b) => a === b || (s.dupla && s.jog[a].time === s.jog[b].time);
 export const grupoCheio = (s, j, g) => GRUPOS[g].every(c => s.tit[c] && mesmoTime(s, s.tit[c].d, j));
-export const temCasa = (s, c) => CASAS[c].g !== undefined && GRUPOS[CASAS[c].g].some(x => s.tit[x]?.c);
+export const temCasa = (s, c) => s.tit[c]?.c > 0;
 export function aluguel(s, c, soma = 7) {
   const t = s.tit[c], k = CASAS[c]; if (!t || t.h) return 0;
   if (k.c) return k.m * soma * (CIAS.every(x => s.tit[x] && mesmoTime(s, s.tit[x].d, t.d)) ? 2 : 1);
@@ -36,9 +36,11 @@ export function aluguel(s, c, soma = 7) {
 }
 export const tabela = c => PCT.map(p => CASAS[c].p * p);
 export const patrimonio = (s, j) => s.jog[j].grana + Object.entries(s.tit).reduce((v, [c, t]) => t.d === j ? v + CASAS[c].p * (t.h ? .5 : 1) + (t.c ? t.c * CASA[CASAS[c].g] / 2 : 0) : v, 0);
-export const podeConstruir = (s, j, c) => { const k = CASAS[c], t = s.tit[c]; return k.g !== undefined && t?.d === j && t.c < 5 && grupoCheio(s, j, k.g) && GRUPOS[k.g].every(x => !s.tit[x].h && s.tit[x].c >= t.c) && s.jog[j].grana >= CASA[k.g]; };
-export const podeVenderCasa = (s, j, c) => { const t = s.tit[c]; return t?.d === j && t.c > 0 && GRUPOS[CASAS[c].g].every(x => s.tit[x].c <= t.c); };
-export const podeHipotecar = (s, j, c) => s.tit[c]?.d === j && !s.tit[c].h && !temCasa(s, c);
+// constrói no terreno seu em que acabou de cair (s.obra), ou a qualquer hora da sua vez com o grupo de cor completo, por igual
+export const podeConstruir = (s, j, c) => { const k = CASAS[c], t = s.tit[c]; return k.g !== undefined && t?.d === j && t.c < 5 && !t.h && s.jog[j].grana >= CASA[k.g] && (s.obra === c || grupoCheio(s, j, k.g) && GRUPOS[k.g].every(x => !s.tit[x].h && s.tit[x].c >= t.c)); };
+export const maxObra = (s, j, c) => podeConstruir(s, j, c) ? s.obra === c ? Math.min(5 - s.tit[c].c, Math.floor(s.jog[j].grana / CASA[CASAS[c].g])) : 1 : 0;
+export const podeVenderCasa = (s, j, c) => s.tit[c]?.d === j && s.tit[c].c > 0;
+export const podeHipotecar = (s, j, c) => s.tit[c]?.d === j && !s.tit[c].h && !s.tit[c].c;
 export const resgate = c => CASAS[c].p * 6 / 10;
 const vivos = s => s.jog.map((_, i) => i).filter(i => !s.jog[i].falido);
 
@@ -50,7 +52,7 @@ function trocaValida(s, de, p) {
   if (new Set([...dou, ...quero]).size !== dou.length + quero.length) return 'Proposta inválida';
   if (![...dou, ...quero].every(Number.isInteger)) return 'Proposta inválida';
   if (dou.some(c => s.tit[c]?.d !== de) || quero.some(c => s.tit[c]?.d !== para)) return 'Esse título mudou de dono';
-  if ([...dou, ...quero].some(c => temCasa(s, c))) return 'Venda as casas do grupo antes de negociar';
+  if ([...dou, ...quero].some(c => temCasa(s, c))) return 'Venda as casas desse lugar antes de negociar';
   if (s.jog[de].grana < douG) return 'Você não tem esse dinheiro';
   if (s.jog[para].grana < queroG) return s.jog[para].nome + ' não tem esse dinheiro';
 }
@@ -82,7 +84,7 @@ export function age(s, j, a, rnd) {
     ev.push({ t: 'fim', venc: s.fim.venc }); return true;
   }
   function proximo() {
-    s.iguais = 0; s.carta = null; s.propostas = 0; s.proposta = null;
+    s.iguais = 0; s.carta = null; s.obra = null; s.propostas = 0; s.proposta = null;
     do { s.vez++; if (s.vez >= s.ordem.length) { s.vez = 0; s.rodada++; } } while (s.jog[daVez(s)].falido);
     if (acaba()) return;
     s.fase = 'rolar'; ev.push({ t: 'vez', j: daVez(s) });
@@ -92,11 +94,7 @@ export function age(s, j, a, rnd) {
       const c = Object.keys(s.tit).map(Number), casa = c.filter(x => podeVenderCasa(s, q, x)).sort((a, b) => s.tit[b].c - s.tit[a].c)[0];
       if (casa !== undefined) { s.tit[casa].c--; s.jog[q].grana += CASA[CASAS[casa].g] / 2; continue; }
       const h = c.filter(x => podeHipotecar(s, q, x)).sort((a, b) => CASAS[a].p - CASAS[b].p)[0];
-      if (h === undefined) { // em dupla, casas do parceiro no mesmo grupo travam a venda: saem primeiro, e o dinheiro é dele
-        const m = c.filter(x => s.tit[x].d !== q && s.tit[x].c && GRUPOS[CASAS[x].g].some(y => s.tit[y].d === q)).sort((a, b) => s.tit[b].c - s.tit[a].c)[0];
-        if (m === undefined) return false;
-        s.tit[m].c--; s.jog[s.tit[m].d].grana += CASA[CASAS[m].g] / 2; continue;
-      }
+      if (h === undefined) return false;
       s.tit[h].h = 1; s.jog[q].grana += CASAS[h].p / 2;
     }
     return true;
@@ -125,6 +123,7 @@ export function age(s, j, a, rnd) {
     }
     if (!k.p) return;
     if (!t) { if (eu.grana >= k.p) s.fase = 'comprar'; return; }
+    if (t.d === j && k.g !== undefined && !t.h && t.c < 5) s.obra = c;
     if (mesmoTime(s, t.d, j) || t.h) return;
     cobra(j, aluguel(s, c, soma), t.d, 'Aluguel');
   }
@@ -134,7 +133,7 @@ export function age(s, j, a, rnd) {
     case 'rolar': {
       if (!minha || s.fase !== 'rolar') return erro('Não é hora de jogar os dados');
       if (s.proposta) return erro('Espere a resposta da proposta');
-      const x = dado(rnd), y = dado(rnd); s.dados = [x, y]; s.carta = null; ev.push({ t: 'dados', j, d: s.dados });
+      const x = dado(rnd), y = dado(rnd); s.dados = [x, y]; s.carta = null; s.obra = null; ev.push({ t: 'dados', j, d: s.dados });
       if (eu.preso) {
         if (x === y) { eu.preso = 0; ev.push({ t: 'solto', j }); anda(j, x + y); break; }
         if (eu.preso++ < 3) { s.fase = 'livre'; break; }
@@ -166,11 +165,11 @@ export function age(s, j, a, rnd) {
       if (!minha || !['rolar', 'livre', 'divida', 'comprar'].includes(s.fase)) return erro('Espere a sua vez');
       if (s.proposta) return erro('Espere a resposta da proposta');
       if (!Number.isInteger(c) || t?.d !== j) return erro('Esse lugar não é seu');
-      if (a.t === 'construir') { if (divida || !podeConstruir(s, j, c)) return erro('Não dá para construir aqui agora'); t.c++; eu.grana -= CASA[CASAS[c].g]; if (t.c === 5) marca(j, 'hotel'); }
-      if (a.t === 'venderCasa') { if (!podeVenderCasa(s, j, c)) return erro('Venda por igual no grupo'); t.c--; eu.grana += CASA[CASAS[c].g] / 2; }
-      if (a.t === 'hipotecar') { if (!podeHipotecar(s, j, c)) return erro('Venda as casas do grupo antes'); t.h = 1; eu.grana += CASAS[c].p / 2; }
+      if (a.t === 'construir') { const q = a.q ?? 1; if (divida || !Number.isInteger(q) || q < 1 || q > maxObra(s, j, c)) return erro('Não dá para construir aqui agora'); t.c += q; eu.grana -= q * CASA[CASAS[c].g]; if (t.c === 5) marca(j, 'hotel'); }
+      if (a.t === 'venderCasa') { if (!podeVenderCasa(s, j, c)) return erro('Não há casa para vender aqui'); t.c--; eu.grana += CASA[CASAS[c].g] / 2; }
+      if (a.t === 'hipotecar') { if (!podeHipotecar(s, j, c)) return erro('Venda as casas desse lugar antes'); t.h = 1; eu.grana += CASAS[c].p / 2; }
       if (a.t === 'resgatar') { if (divida || !t.h) return erro('Não dá para resgatar agora'); if (eu.grana < resgate(c)) return erro('Falta dinheiro'); eu.grana -= resgate(c); t.h = 0; }
-      ev.push({ t: a.t, j, c, n: t.c }); if (divida) quitou(); break;
+      ev.push({ t: a.t, j, c, n: t.c, q: a.q ?? 1 }); if (divida) quitou(); break;
     }
     case 'resolver': // vende e hipoteca sozinho; se não der, vai à falência
       if (!minha || s.fase !== 'divida') return erro('Você não tem dívida');
@@ -223,7 +222,7 @@ export function robo(s, j) {
   if (s.fase === 'comprar') return { t: eu.grana >= CASAS[eu.casa].p + 100 || CASAS[eu.casa].g !== undefined && GRUPOS[CASAS[eu.casa].g].every(c => c === eu.casa || s.tit[c] && mesmoTime(s, s.tit[c].d, j)) ? 'comprar' : 'naoComprar' };
   const meus = Object.keys(s.tit).map(Number).filter(c => s.tit[c].d === j);
   const h = meus.filter(c => s.tit[c].h && eu.grana > resgate(c) + 300).sort((a, b) => CASAS[b].p - CASAS[a].p)[0]; if (h !== undefined) return { t: 'resgatar', c: h };
-  const b = meus.filter(c => podeConstruir(s, j, c) && eu.grana >= CASA[CASAS[c].g] + 250).sort((a, z) => CASAS[z].p - CASAS[a].p)[0]; if (b !== undefined) return { t: 'construir', c: b };
+  const b = meus.filter(c => podeConstruir(s, j, c) && eu.grana >= CASA[CASAS[c].g] + 250).sort((a, z) => CASAS[z].p - CASAS[a].p)[0]; if (b !== undefined) return { t: 'construir', c: b, q: Math.min(maxObra(s, j, b), Math.floor((eu.grana - 250) / CASA[CASAS[b].g])) };
   if (s.fase === 'rolar') {
     if (eu.preso) { if (eu.habeas) return { t: 'habeas' }; if (eu.grana > 600 && Object.keys(s.tit).length < 20) return { t: 'fianca' }; }
     if (!s.propostas && s.iguais === 0) for (const c of falta(s, j)) {

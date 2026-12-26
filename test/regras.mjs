@@ -1,7 +1,7 @@
 // Regras: casos certos na unha e centenas de partidas só de robôs, conferindo o dinheiro a cada jogada.
 import assert from 'node:assert';
 import { CASAS, CARTAS, HABEAS } from '../public/dados.js';
-import { novoJogo, age, robo, daVez, aluguel, patrimonio, grupoCheio, podeConstruir, GRUPOS, INICIAL, xp, nivel, xpDoNivel, RODADAS } from '../public/regras.js';
+import { novoJogo, age, robo, daVez, aluguel, patrimonio, grupoCheio, podeConstruir, INICIAL, xp, nivel, xpDoNivel, RODADAS } from '../public/regras.js';
 const semente = n => () => { n = n + 0x6D2B79F5 | 0; let t = Math.imul(n ^ n >>> 15, 1 | n); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 2 ** 32; };
 const fila = (...d) => () => (d.shift() - .5) / 6;
 const mesa = (n = 4, o = {}) => novoJogo({ ...o, jogs: Array.from({ length: n }, (_, i) => ({ nome: 'J' + i, boneco: 'caju', robo: true, time: i % 2 })) }, o.rnd || semente(1));
@@ -19,7 +19,7 @@ assert.equal(CASAS.length, 40); assert.equal(CARTAS.length, 32); assert.match(CA
   ok(s, 1, { t: 'rolar' }, fila(1, 2)); assert.equal(s.jog[1].grana, INICIAL - 12); assert.equal(s.jog[0].grana, INICIAL - 80 + 12); ok(s, 1, { t: 'passar' });
   s.tit[1] = { d: 0, c: 0, h: 0 }; assert.equal(aluguel(s, 1), 18); assert.ok(podeConstruir(s, 0, 1));
   ok(s, 0, { t: 'construir', c: 1 }); nao(s, 0, { t: 'construir', c: 1 }, /construir/); ok(s, 0, { t: 'construir', c: 3 }); assert.equal(aluguel(s, 3), 60);
-  nao(s, 0, { t: 'hipotecar', c: 1 }, /casas/); nao(s, 1, { t: 'venderCasa', c: 1 }, /vez/); ok(s, 0, { t: 'venderCasa', c: 1 }); nao(s, 0, { t: 'venderCasa', c: 1 }, /igual/); ok(s, 0, { t: 'venderCasa', c: 3 });
+  nao(s, 0, { t: 'hipotecar', c: 1 }, /casas/); nao(s, 1, { t: 'venderCasa', c: 1 }, /vez/); ok(s, 0, { t: 'venderCasa', c: 1 }); nao(s, 0, { t: 'venderCasa', c: 1 }, /casa para vender/); ok(s, 0, { t: 'venderCasa', c: 3 });
   ok(s, 0, { t: 'hipotecar', c: 1 }); assert.equal(aluguel(s, 1), 0); const g = s.jog[0].grana; ok(s, 0, { t: 'resgatar', c: 1 }); assert.equal(s.jog[0].grana, g - 36);
 }
 { // detenção: três duplas; fiança depois da 3ª falha; dupla solta sem jogar de novo
@@ -64,7 +64,7 @@ for (const [modo, dupla, n] of [['completo', false, 4], ['completo', true, 4], [
       let j, a; for (j = 0; j < n && !(a = robo(s, j)); j++); assert.ok(a, 'ninguém pode agir: ' + s.fase);
       const { erro } = age(s, j, a, rnd); assert.ok(!erro, `${erro} ${JSON.stringify(a)}`); if (a.t === 'rolar') dados++;
       for (const p of s.jog) assert.ok(p.grana >= 0 && p.grana * 2 === Math.floor(p.grana * 2), 'dinheiro ' + p.grana);
-      for (const [c, t] of Object.entries(s.tit)) { assert.ok(!s.jog[t.d].falido); if (t.c) assert.ok(GRUPOS[CASAS[c].g].every(x => Math.abs(s.tit[x].c - t.c) < 2)); }
+      for (const [c, t] of Object.entries(s.tit)) { assert.ok(!s.jog[t.d].falido); assert.ok(Number.isInteger(t.c) && t.c >= 0 && t.c <= 5 && !(t.c && (t.h || CASAS[c].g === undefined))); }
       assert.equal(s.baralho.length + s.jog.reduce((v, p) => v + p.habeas, 0), 32); assert.ok(++k < 20000, 'partida travou');
     }
     rod.push(s.fim.rodada); jogadas.push(dados); fal.push(s.jog.filter(p => p.falido).length); if (s.fim.rodada >= RODADAS[modo] ) limite[0]++; for (const v of s.fim.venc) prim[s.ordem.indexOf(v)]++; pontos.push(...s.jog.map((_, j) => xp(s, j).total));
@@ -72,3 +72,10 @@ for (const [modo, dupla, n] of [['completo', false, 4], ['completo', true, 4], [
   console.log(`${modo}${dupla ? ' dupla' : ''} ${n}j: rodadas ${q(rod, .25)}/${q(rod, .5)}/${q(rod, .75)} · dados ${q(jogadas, .5)} · falências ${(fal.reduce((a, b) => a + b) / N).toFixed(1)} · até o limite ${Math.round(100 * limite[0] / N)}% · vitórias por ordem ${prim.map(v => Math.round(100 * v / N))} · XP médio ${Math.round(pontos.reduce((a, b) => a + b) / pontos.length)}`);
 }
 console.log('REGRAS OK');
+{ // caiu no próprio terreno: constrói ali mesmo, quantas quiser, sem o grupo completo; saiu dali, não constrói mais
+  const s = mesa(2); s.ordem = [0, 1]; s.tit = { 3: { d: 0, c: 0, h: 0 }, 1: { d: 1, c: 2, h: 0 } }; nao(s, 0, { t: "construir", c: 3 }, /construir/); ok(s, 0, { t: "rolar" }, fila(1, 2)); assert.equal(s.obra, 3);
+  const g = s.jog[0].grana; for (const q of [0, 6, 1.5, "2", -1]) nao(s, 0, { t: "construir", c: 3, q }, /construir/); ok(s, 0, { t: "construir", c: 3, q: 3 }); assert.equal(s.tit[3].c, 3); assert.equal(s.jog[0].grana, g - 150); nao(s, 0, { t: "construir", c: 3, q: 3 }, /construir/); ok(s, 0, { t: "construir", c: 3, q: 2 }); assert.ok(s.jog[0].f.hotel);
+  nao(s, 0, { t: "hipotecar", c: 3 }, /casas/); ok(s, 0, { t: "venderCasa", c: 3 }); ok(s, 0, { t: "passar" }); assert.equal(s.obra, null); s.vez = 0; nao(s, 0, { t: "construir", c: 3 }, /construir/); s.obra = 3; s.jog[0].grana = 49; nao(s, 0, { t: "construir", c: 3 }, /construir/);
+}
+// toda casa à venda tem foto com autor e licença
+{ const { FOTOS } = await import('../public/dados.js'), { existsSync } = await import('node:fs'); CASAS.forEach((k, i) => assert.equal(!!k.p, !!(FOTOS[i]?.[2] && existsSync(new URL(`../public/lugares/${i}.webp`, import.meta.url))), 'foto da casa ' + i)); }

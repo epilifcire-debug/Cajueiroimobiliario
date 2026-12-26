@@ -16,7 +16,7 @@ const sorte = () => crypto.randomInt(2 ** 32) / 2 ** 32;
 /* ---------- arquivos (na memória: são poucos MB) ---------- */
 const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' }, PUB = new URL('./public/', import.meta.url).pathname;
 const arquivos = new Map(await Promise.all((await readdir(PUB, { recursive: true, withFileTypes: true })).filter(f => f.isFile()).map(async f => {
-  const cam = `${f.parentPath}/${f.name}`.replace(/\/+/g, '/'), url = '/' + cam.slice(PUB.length), ext = extname(cam), corpo = await readFile(cam), fixo = /^\/(m|vendor|fonts|icons)\//.test(url);
+  const cam = `${f.parentPath}/${f.name}`.replace(/\/+/g, '/'), url = '/' + cam.slice(PUB.length), ext = extname(cam), corpo = await readFile(cam), fixo = /^\/(m|lugares|vendor|fonts|icons)\//.test(url);
   return [url, { corpo, gz: /js|css|json|html|svg|manifest/.test(ext) ? gzipSync(corpo) : null, h: { 'content-type': TIPOS[ext] || 'application/octet-stream', 'cache-control': fixo ? 'public, max-age=604800' : 'no-cache', etag: `"${crypto.createHash('sha1').update(corpo).digest('base64url')}"`, vary: 'accept-encoding' } }];
 })));
 const SEGURO = { 'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY', 'referrer-policy': 'strict-origin-when-cross-origin' };

@@ -17,7 +17,7 @@ Passe pago, loja, ranking, chat livre, app nas lojas, espectador, matchmaking co
 5. **Partida:** servidor sorteia, confere e transmite. 45 s por decisão (30 s para responder proposta); passou, o robô joga até a pessoa voltar. O robô no lugar de gente nunca propõe nem aceita negócio.
 6. **Fim:** classificação, XP detalhado, nível novo e boneco liberado; jogar de novo na mesma sala.
 
-Regras e números: `public/regras.js` e `public/dados.js`. Resumo: menor dado começa; compra só ao cair; sem leilão; aluguel 15/30/75/180/375/480/600% do preço (terreno, grupo, 1 a 4 casas, hotel); casa só com grupo de cor completo e por igual; três duplas, casa ou carta levam à Detenção; hipoteca = metade, resgate +20%; falido entrega o dinheiro ao credor e os títulos voltam ao banco. Em duplas: carteiras separadas, parceiro não paga aluguel, grupo e companhias somam, ajuda em dinheiro na vez de quem manda ou quando o parceiro está em dívida.
+Regras e números: `public/regras.js` e `public/dados.js`. Resumo: menor dado começa; compra só ao cair; sem leilão; aluguel 15/30/75/180/375/480/600% do preço (terreno, grupo, 1 a 4 casas, hotel); casa ao cair no próprio terreno, ou a qualquer vez com o grupo de cor completo e por igual; três duplas, casa ou carta levam à Detenção; hipoteca = metade, resgate +20%; falido entrega o dinheiro ao credor e os títulos voltam ao banco. Em duplas: carteiras separadas, parceiro não paga aluguel, grupo e companhias somam, ajuda em dinheiro na vez de quem manda ou quando o parceiro está em dívida.
 
 Dívida: abre um painel para vender casa, hipotecar ou "resolver por mim" (vende o que precisar; se não der, é falência). Só vai à falência depois de vender tudo.
 
@@ -82,3 +82,9 @@ Três revisores sem memória da conversa, em 26/12/2026. Tudo o que era BLOQUEIA
 - "Bilhete por e-mail confirmado" em coluna própria → recusado: quem recebe o código prova o e-mail na hora, e é aí que o admin é dado.
 
 Aceito como está: pessoa conectada que deixa o robô jogar até o fim ganha XP.
+
+## Versão 1.2.0 (26/12/2026)
+- **Construção** (pedido do Eric): ao cair no próprio terreno o jogo pergunta se quer melhorar e quantas casas de uma vez, sem precisar do grupo de cor. Com o grupo completo continua valendo construir em qualquer vez, por igual, e o aluguel do terreno vazio dobra. Casas são vendidas, e o lugar negociado ou hipotecado, sem depender dos outros da mesma cor. Em 200 partidas de robôs, falências no rápido foram de 1,4 para 1,9 por partida e o completo ficou cerca de 5 rodadas mais curto.
+- **Fotos** nas 28 casas e na carta do lugar, da Wikimedia Commons; crédito em `FOTOS` (dados.js) e `/creditos.html`. Seis são ilustrativas por falta de foto livre do lugar: Orlinha, Paróquia São José, Aruana, Orla do Pôr do Sol, Catamarã e Feira do Turista.
+- **Centro**: `public/maquetes.js` (miniaturas numa malha só) e a árvore 3D do Eric em duas versões leves (`m/arvore_g.json`, `m/arvore_m.json`).
+
