@@ -17,6 +17,10 @@ export function lerMalha(d) {
   g.setIndex(new T.BufferAttribute(new Uint16Array(bytes(d.i)), 1)); return g;
 }
 
+// modelo do Blender: as malhas (a última não é pintada) e a textura. A versão detalhada é só da qualidade Alta
+export const modelo = (nome, q) => { const u = `/m/${nome}${q === 2 ? '' : '_b'}`; return Promise.all([fetch(u + '.json').then(r => { if (!r.ok) throw r.status; return r.json(); }), new T.TextureLoader().loadAsync(u + '.webp')]).then(([d, t]) => { t.colorSpace = T.SRGBColorSpace; t.flipY = false; t.anisotropy = 8; return [d.map(m => m.i ? lerMalha(m) : null), t]; }); };
+export const solta = g => g.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.map.dispose(); o.material.dispose(); } });
+
 // junta peças simples numa malha com cor por ponto. claro: sem o escurecido junto do chão
 export function forma(claro) {
   const P = [], N = [], K = [], base = new T.Matrix4(), M = new T.Matrix4(), n3 = new T.Matrix3(), v = new T.Vector3(), c = new T.Color(), um = new T.Vector3(1, 1, 1), E = new T.Euler(), Q = new T.Quaternion(), S = new T.Vector3();
@@ -97,11 +101,11 @@ export function maquetes(nv = 2) {
   // cada miniatura tem duas malhas: a detalhada, só na qualidade Alta, e a leve (_b)
   const prontas = {}, malha = n => fetch(`/m/marco_${n}${nv === 2 ? '' : '_b'}.json`).then(r => { if (!r.ok) throw r.status; return r.json(); }).then(d => lerMalha(d[0]));
   // casario do Blender: parede e janela brancas na textura, pintadas casa a casa; 'casario.js' escolhe lugar e cor
-  let rua = null; const casario = () => { const q0 = nv, sf = q0 === 2 ? '' : '_b'; Promise.all(['sobrado', 'terrea'].map(k => Promise.all([fetch(`/m/casa_${k}${sf}.json`).then(r => { if (!r.ok) throw r.status; return r.json(); }), new T.TextureLoader().loadAsync(`/m/casa_${k}${sf}.webp`)]))).then(l => {
+  let rua = null; const casario = () => { const q0 = nv; Promise.all(['casa_sobrado', 'casa_terrea'].map(k => modelo(k, q0))).then(l => {
     if ((q0 === 2) !== (nv === 2)) return; const nova = new T.Group();
-    l.forEach(([d, t], tipo) => { t.colorSpace = T.SRGBColorSpace; t.flipY = false; t.anisotropy = 8; const quais = casas.filter(k => k.sobrado === !tipo), mat = new T.MeshLambertMaterial({ map: t, color: new T.Color(1.3, 1.3, 1.3) });
-      d.forEach((malha, parte) => { const o = new T.InstancedMesh(lerMalha(malha), mat, quais.length); quais.forEach((k, i) => { M.compose(v.set(k.x, 0, k.z), Q.setFromEuler(E.set(0, k.r, 0)), S.set(.97, 1.25, .97)); o.setMatrixAt(i, M); if (parte < 2) o.setColorAt(i, c.set(parte ? JANELAS[k.janela] : PAREDES[k.cor])); }); o.castShadow = parte !== 1; o.receiveShadow = true; o.frustumCulled = false; nova.add(o); }); });
-    if (rua) { tudo.remove(rua); rua.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.map.dispose(); o.material.dispose(); } }); } rua = nova; rua.visible = nv > 0; tudo.add(rua);
+    l.forEach(([d, t], tipo) => { const quais = casas.filter(k => k.sobrado === !tipo), mat = new T.MeshLambertMaterial({ map: t, color: new T.Color(1.3, 1.3, 1.3) });
+      d.forEach((malha, parte) => { const o = new T.InstancedMesh(malha, mat, quais.length); quais.forEach((k, i) => { M.compose(v.set(k.x, 0, k.z), Q.setFromEuler(E.set(0, k.r, 0)), S.set(.97, 1.25, .97)); o.setMatrixAt(i, M); if (parte < 2) o.setColorAt(i, c.set(parte ? JANELAS[k.janela] : PAREDES[k.cor])); }); o.castShadow = !parte; o.receiveShadow = true; o.frustumCulled = false; nova.add(o); }); });
+    if (rua) { tudo.remove(rua); solta(rua); } rua = nova; rua.visible = nv > 0; tudo.add(rua);
   }).catch(() => {}); };
   tudo.userData.nivel = q => { const troca = (q === 2) !== (nv === 2); nv = q; if (rua) rua.visible = q > 0; if (q && (troca || !rua)) casario(); if (prontas.coqueiro) prontas.coqueiro.count = q ? palmas.length : 20;
     if (troca) for (const [n, o] of Object.entries(prontas)) malha(n).then(m => { if (nv !== q) return; o.geometry.dispose(); o.geometry = m; }).catch(() => {}); };

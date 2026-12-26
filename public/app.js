@@ -4,7 +4,7 @@ import { COR, GRUPO, CASA, CASAS, FOTOS, CARTAS, BONECOS } from './dados.js';
 import { pintaCarta, revela } from './cartas.js';
 import { temArte, alturaArte, desenha } from './desenhos.js';
 import { novoJogo, age, robo, daVez, duracao, noLugarDeGente, mesmoTime, grupoCheio, aluguel, tabela, patrimonio, podeConstruir, maxObra, podeVenderCasa, podeHipotecar, resgate, temCasa, xpDoNivel, nivel, RODADAS, FIANCA } from './regras.js';
-const VERSAO = 'v1.7.0', $ = i => document.getElementById(i), calmo = matchMedia('(prefers-reduced-motion:reduce)').matches, dorme = ms => new Promise(r => setTimeout(r, ms));
+const VERSAO = 'v1.8.0', $ = i => document.getElementById(i), calmo = matchMedia('(prefers-reduced-motion:reduce)').matches, dorme = ms => new Promise(r => setTimeout(r, ms));
 document.querySelectorAll('.versao').forEach(e => e.textContent = VERSAO);
 const mil = v => v.toLocaleString('pt-BR') + ' mil', din = v => '$\u00a0' + Math.round(v * 1000).toLocaleString('pt-BR');
 const el = (t, x, c) => { const e = document.createElement(t); if (x != null) e.textContent = x; if (c) e.className = c; return e; }, bt = (x, f, c) => { const b = el('button', x, c); b.type = 'button'; b.onclick = f; return b; };
@@ -262,7 +262,7 @@ function regras() {
 }
 $('bRegras').onclick = regras;
 function qualidade() {
-  const d = el('div', null, 'obra'), at = C.qualidade(); [[2, 'Alta', 'Tudo ligado: sombras, ondas, carros e gente'], [1, 'Média', 'Sem sombras e com menos gente'], [0, 'Baixa', 'A mais leve: sem casinhas, carros e gente, ondas simples']].forEach(([q, n, t]) => { const b = bt('', () => { memo.poe('qualidade', q); C.setQualidade(q, true); qualidade(); }); b.setAttribute('aria-pressed', q === at); b.append(el('b', n), el('span', q === at ? '✓ em uso' : ''), el('small', t)); d.append(b); });
+  const d = el('div', null, 'obra'), at = C.qualidade(); [[2, 'Alta', 'Tudo se mexe: mar, carros e gente, com sombras'], [1, 'Média', 'Mar e carros se mexem; as pessoas ficam paradas'], [0, 'Baixa', 'A mais leve: tudo parado e sem casinhas']].forEach(([q, n, t]) => { const b = bt('', () => { memo.poe('qualidade', q); C.setQualidade(q, true); qualidade(); }); b.setAttribute('aria-pressed', q === at); b.append(el('b', n), el('span', q === at ? '✓ em uso' : ''), el('small', t)); d.append(b); });
   folha('qualidade', 'Qualidade do jogo', el('p', 'Se o jogo travar ou o celular esquentar, escolha uma mais baixa. Fica salvo neste aparelho.'), d, acoesDe(bt('Fechar', fecha)));
 }
 for (const b of document.querySelectorAll('.bQualidade')) b.onclick = qualidade;

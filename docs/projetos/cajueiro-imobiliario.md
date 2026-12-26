@@ -111,6 +111,10 @@ Aceito como está: pessoa conectada que deixa o robô jogar até o fim ganha XP.
 - **Cores** em `public/casario.js`: só claras (branco, laranja clarinho, azul bebê, salmão, amarelo gema, vermelho clarinho), nunca iguais entre vizinhas, nem na esquina; o teste confere. Pedido do Eric: nada de azul-marinho, preto ou vermelho-sangue.
 - Regra do Eric: Blender primeiro; Tripo só para o que não sai bem nele.
 
+## Versão 1.8.0 (26/12/2026)
+- **Carros, ônibus e pessoas** novos, do Blender (`ferramentas/vida.py`; o que ele divide com `casas.py` está em `base.py`). Pernas e braços balançam no passo.
+- **Movimento por qualidade** (pedido do Eric): Alta, tudo se mexe; Média, mar e carros se mexem e as pessoas ficam paradas; Baixa, tudo parado. Carros e gente agora aparecem na Baixa.
+
 ## Futuras atualizações possíveis (nada feito; só começar quando o Eric pedir)
 Pedidas pelo Eric:
 - **Dados** para escolher: cores diferentes, transparente, com efeito.

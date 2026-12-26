@@ -74,7 +74,7 @@ mundo.add(agua());malha(mundo,new T.CylinderGeometry(12.5,14,.6,56),mat('#E3C48C
 const B=new T.BoxGeometry(2*H+.5,.55,2*H+.5);malha(mundo,B,mat('#7A4A22'),0,-.285);pintaTabuleiro();buscaFotos();const topo=malha(mundo,new T.PlaneGeometry(2*H,2*H),new T.MeshLambertMaterial({map:topoT}));topo.rotation.x=-Math.PI/2;topo.castShadow=false;
 maquete=maquetes(qual);mundo.add(maquete);cidade=vida();mundo.add(cidade.tudo);maquete.userData.nivel(qual);cidade.nivel(qual);move(0)}
 // ondas, carros e gente. Quem estiver onde um dado parou some até ele sair
-let cidade=null;const perto=(x,z)=>dados.some(d=>d.visible&&d.position.y<.6&&Math.abs(d.position.x-x)<.45&&Math.abs(d.position.z-z)<.45),move=dt=>{if(!cidade||calmo&&dt)return;correnteza(dt);cidade.anda(dt,perto)};
+let cidade=null;const perto=(x,z)=>dados.some(d=>d.visible&&d.position.y<.6&&Math.abs(d.position.x-x)<.45&&Math.abs(d.position.z-z)<.45),move=dt=>{if(!cidade||calmo&&dt)return;if(qual)correnteza(dt);cidade.anda(dt,perto)};
 /* casas, hotéis e marca do dono: tudo em malhas repetidas, para não pesar */
 const lote=(g,n,m=mat('#fff'))=>{const o=new T.InstancedMesh(g,m,n);o.count=0;o.castShadow=true;o.frustumCulled=false;mundo.add(o);return o};
 const pecaCor=(...l)=>{const f=forma(true);l.forEach(p=>f.poe(...p));return f.fecha()},cx=(w,h,d)=>new T.BoxGeometry(w,h,d),telhado=(w,h,d)=>new T.ExtrudeGeometry(new T.Shape([new T.Vector2(-w/2,0),new T.Vector2(w/2,0),new T.Vector2(0,h)]),{depth:d,bevelEnabled:true,bevelSize:.008,bevelThickness:.008,bevelSegments:1}).translate(0,0,-d/2),corM=()=>mat('#fff',{vertexColors:true});
