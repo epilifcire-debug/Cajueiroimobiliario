@@ -5,13 +5,12 @@ import { gzipSync } from 'node:zlib';
 import { readdir, readFile } from 'node:fs/promises';
 import { extname } from 'node:path';
 import { WebSocketServer } from 'ws';
-import { migrar, q, tx, pool } from './lib/db.mjs';
-import { rotas, rotasEu, quem } from './lib/conta.mjs';
+import { q, tx, pool } from './lib/db.mjs';
+import { rotas, rotasEu, quem, publico } from './lib/conta.mjs';
 import { novoJogo, age, robo, daVez, xp, nivel, duracao, noLugarDeGente } from './public/regras.js';
 import { BONECOS } from './public/dados.js';
 
 const { PORT = 80 } = process.env, T = Number(process.env.VELOCIDADE) || 1; // VELOCIDADE: só no teste, encurta as esperas
-await migrar();
 const sorte = () => crypto.randomInt(2 ** 32) / 2 ** 32;
 
 /* ---------- arquivos (na memória: são poucos MB) ---------- */
@@ -22,13 +21,14 @@ const arquivos = new Map(await Promise.all((await readdir(PUB, { recursive: true
 })));
 const SEGURO = { 'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY', 'referrer-policy': 'strict-origin-when-cross-origin' };
 const json = (res, code, o) => { res.writeHead(code, { 'content-type': 'application/json', 'cache-control': 'no-store', ...SEGURO }); res.end(JSON.stringify(o)); };
-const corpo = async req => { let d = ''; for await (const p of req) { d += p; if (d.length > 1e4) throw { http: 413 }; } try { const o = JSON.parse(d || '{}'); return o && typeof o === 'object' ? o : {}; } catch { throw { http: 400 }; } };
+const corpo = async (req, max = 1e4) => { let d = ''; for await (const p of req) { d += p; if (d.length > max) throw { http: 413 }; } try { const o = JSON.parse(d || '{}'); return o && typeof o === 'object' ? o : {}; } catch { throw { http: 400 }; } };
 const server = http.createServer(async (req, res) => {
   try {
     const rota = req.url.split('?')[0];
     if (rota === '/health') return json(res, 200, { ok: true });
+    if (/^\/foto\/[0-9a-f-]{36}$/.test(rota)) { const { rows: [f] } = await q('select imagem from fotos where id::text = $1', [rota.slice(6)]); if (!f) return json(res, 404, { erro: 'Foto não encontrada' }); res.writeHead(200, { ...SEGURO, 'content-type': 'image/jpeg', 'content-security-policy': "default-src 'none'", 'cache-control': 'private, max-age=86400' }); return res.end(f.imagem); }
     if (rota.startsWith('/api/')) {
-      const k = `${req.method} ${rota}`, ip = req.headers['x-forwarded-for']?.split(',')[0].trim() || req.socket.remoteAddress, b = req.method === 'POST' ? await corpo(req) : {};
+      const k = `${req.method} ${rota}`, ip = req.headers['x-forwarded-for']?.split(',')[0].trim() || req.socket.remoteAddress, b = req.method === 'POST' ? await corpo(req, rota === '/api/perfil' ? 9e4 : 1e4) : {};
       if (Object.hasOwn(rotas, k)) return json(res, ...await rotas[k](b, ip));
       const eu = await quem(req.headers.authorization?.replace('Bearer ', ''));
       if (!eu) return json(res, 401, { erro: 'Entre de novo' });
@@ -108,10 +108,10 @@ const embaralha = l => { for (let i = l.length; i-- > 1;) { const j = crypto.ran
 function comeca(s) {
   if (s.fase !== 'escolha') return;
   const usados = new Set(Object.values(s.escolhas)), sobra = n => { const b = embaralha(BONECOS.filter(b => b.nv <= n && !usados.has(b.k)))[0]; usados.add(b.k); return b.k; };
-  const total = s.gente.length + s.robos; let gente = s.gente.map(g => ({ id: g.id, nome: g.nome, time: g.time, boneco: s.escolhas[g.id] || sobra(g.nivel), enf: g.enf })), livre = [0, 1].map(t => 2 - gente.filter(g => g.time === t).length);
+  const total = s.gente.length + s.robos; let gente = s.gente.map(g => ({ id: g.id, nome: g.nome, foto: g.foto, time: g.time, boneco: s.escolhas[g.id] || sobra(g.nivel), enf: g.enf })), livre = [0, 1].map(t => 2 - gente.filter(g => g.time === t).length);
   if (s.dupla) for (const g of gente) if (g.time === null) { g.time = livre[0] >= livre[1] ? 0 : 1; livre[g.time]--; }
   while (gente.length < total) { const time = s.dupla ? (livre[0] > 0 ? 0 : 1) : 0; livre[time]--; gente.push({ id: null, nome: NOMES[gente.filter(g => !g.id).length], time, boneco: sobra(28), enf: [] }); }
-  s.id = crypto.randomUUID(); s.lug = gente.map(g => ({ id: g.id, nome: g.nome, auto: false, saiu: false, enf: g.enf || [] })); s.premios = null;
+  s.id = crypto.randomUUID(); s.lug = gente.map(g => ({ id: g.id, nome: g.nome, foto: g.foto, auto: false, saiu: false, enf: g.enf || [] })); s.premios = null;
   s.jogo = novoJogo({ modo: s.modo, dupla: s.dupla, jogs: gente.map(g => ({ nome: g.nome, boneco: g.boneco, robo: !g.id, time: g.time ?? 0 })) }, sorte);
   s.fase = 'jogo'; s.livre = Date.now() + 5000 * T; s.limite = s.livre + 4.5e4 * T; salva(s); avisa(s, [{ t: 'comeca' }]); agenda(s);
 }
@@ -133,7 +133,7 @@ async function trata(eu, ws, m) {
     const alvo = m.t === 'entrar' ? salas.get(String(m.codigo ?? '').slice(0, 4).toUpperCase()) : null;
     if (m.t === 'entrar') { if (!alvo) return falha(ws, 'Não achei essa sala. Confira o código.'); if (alvo === s) return avisa(s); if (alvo.fase !== 'espera') return falha(ws, 'Essa partida já começou'); if (alvo.gente.length >= 4) return falha(ws, 'A sala está cheia: são até 4 pessoas'); }
     if (s) { if (s.fase === 'jogo' && !s.jogo.jog[s.lug.findIndex(l => l.id === eu.id)]?.falido) return falha(ws, 'Você está numa partida. Saia dela primeiro.'); sai(eu.id); }
-    const x = (await q('select xp from usuarios where id = $1', [eu.id])).rows[0].xp, eu2 = { id: eu.id, nome: eu.usuario, nivel: nivel(x), time: null }; eu.xp = x;
+    const { xp: x, nome, foto } = (await q('select xp, coalesce(apelido, usuario) nome, foto from usuarios where id = $1', [eu.id])).rows[0], eu2 = { id: eu.id, nome, foto, nivel: nivel(x), time: null }; eu.xp = x;
     const sala = alvo || { codigo: novoCodigo(), dono: eu.id, fase: 'espera', modo: 'rapido', dupla: false, robos: 0, gente: [], escolhas: {}, lug: null, jogo: null, premios: null, limite: null, vistaEm: Date.now() };
     if (salas.get(ondeEsta.get(eu.id)) || (alvo && (salas.get(alvo.codigo) !== alvo || alvo.fase !== 'espera' || alvo.gente.length >= 4))) return falha(ws, 'A sala mudou. Tente de novo.'); // mudou durante a consulta
     sala.gente.push(eu2); sala.robos = Math.min(sala.robos, 4 - sala.gente.length); if (sala.dupla) sala.robos = 4 - sala.gente.length;
@@ -175,7 +175,7 @@ wss.on('connection', ws => {
     vez = vez.then(async () => {
       if (eu) return conexoes.get(eu.id) === ws && trata(eu, ws, m);
       if (m.t !== 'oi') return; const u = await quem(m.token); clearTimeout(semLogin); if (!u) return ws.close(4001, 'login'); if (ws.readyState !== 1) return;
-      eu = u; conexoes.get(eu.id)?.close(4002, 'outra aba'); conexoes.set(eu.id, ws); manda(ws, { t: 'eu', eu: { id: u.id, usuario: u.usuario, admin: u.admin, xp: u.xp } });
+      eu = u; conexoes.get(eu.id)?.close(4002, 'outra aba'); conexoes.set(eu.id, ws); manda(ws, { t: 'eu', eu: publico(u) });
       const s = salas.get(ondeEsta.get(eu.id)); if (!s) return manda(ws, { t: 'sala', sala: null });
       avisa(s); agenda(s);
     }).catch(e => { console.error(e); falha(ws, 'O servidor tropeçou. Tente de novo.'); });

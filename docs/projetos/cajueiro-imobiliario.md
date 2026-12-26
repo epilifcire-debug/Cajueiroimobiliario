@@ -36,6 +36,8 @@ Quem altera: só o servidor. A pessoa lê e altera a própria conta. Admin Maste
 
 Senha: código de 6 números por e-mail (10 min, 5 erros, 3 por hora por conta, 10 por IP, só hash no banco, resposta sempre igual). Sem e-mail, provisória de 6 números do Admin (48 h, troca obrigatória).
 
+Perfil (v1.1.0): apelido de 2 a 16 letras (não é único e não serve para entrar) e foto. A foto é o retrato de um dos 14 personagens, liberados para todos, ou uma imagem reduzida no aparelho para 256 px em JPEG de até 60 KB, guardada em `fotos`. Trocar apaga a anterior. O Admin Master pode apagar foto e apelido de alguém. Sem revisão dos peixinhos: feito direto, a pedido.
+
 ## Onde mexer
 - `public/regras.js`: regras puras (servidor, treino e testes). `public/dados.js`: casas, cartas, bonecos.
 - `server.mjs`: HTTP, login, salas, relógio, robôs, XP, WebSocket.

@@ -33,6 +33,11 @@ try {
   const [, pv] = await post('/api/admin/senha', { login: 'jog3' }, tk[0]); assert.match(pv.provisoria, /^\d{6}$/); const [, t3] = await post('/api/entrar', { login: 'jog3', senha: pv.provisoria }); assert.ok(t3.trocar && !t3.token); tk[3] = (await post('/api/senha/trocar', { trocar: t3.trocar, senha: '654321' }))[1].token;
   // Google
   const g = (sub, email, aud = 'cid') => JSON.stringify({ aud, iss: 'accounts.google.com', email_verified: 'true', sub, email }); assert.equal((await post('/api/google', { credential: g('a', 'chefe@teste.com') }))[1].eu.usuario, 'jog0'); assert.equal((await post('/api/google', { credential: g('b', 'b@g.com', 'outro') }))[0], 401); assert.equal((await post('/api/google', { credential: g('c', 'ab@g.com') }))[0], 200); tk[0] = (await post('/api/google', { credential: g('a', 'chefe@teste.com') }))[1].token;
+  // perfil: apelido, retrato e foto enviada; nada torto passa
+  const jpg = Buffer.concat([Buffer.from('ffd8ffe0', 'hex'), Buffer.alloc(500), Buffer.from('ffd9', 'hex')]).toString('base64'), perf = b => post('/api/perfil', b, tk[1]);
+  assert.equal((await post('/api/perfil', { apelido: 'x' }))[0], 401); for (const a of ['x', 'a'.repeat(17), '<b>oi</b>']) assert.equal((await perf({ apelido: a }))[0], 400); assert.equal((await perf({ imagem: Buffer.from('<svg onload=1>'.repeat(20)).toString('base64') }))[0], 400); assert.equal((await perf({ imagem: 'A'.repeat(95000) }))[0], 413);
+  const [, pf] = await perf({ apelido: ' Zé  da Orla ', imagem: jpg }); assert.equal(pf.apelido, 'Zé da Orla'); const ft = await fetch(U + '/foto/' + pf.foto); assert.equal(ft.headers.get('content-type'), 'image/jpeg'); assert.equal((await perf({ apelido: '', foto: 'ze' }))[1].foto, 'ze'); assert.equal((await fetch(U + '/foto/' + pf.foto)).status, 404); assert.equal((await perf({ foto: '../x' }))[1].foto, 'ze');
+  await perf({ apelido: 'Ruim', imagem: jpg }); assert.equal((await post('/api/admin/foto', { login: 'jog1' }, tk[1]))[0], 403); assert.equal((await post('/api/admin/foto', { login: 'jog1' }, tk[0]))[0], 200); assert.equal((await db.query('select count(*)::int n from cajueiro_teste.fotos')).rows[0].n, 0);
   for (let i = 0; i < 9; i++) await post('/api/entrar', { login: 'jog2', senha: 'x' }); assert.equal((await post('/api/entrar', { login: 'jog2', senha: '123456' }))[0], 429);
   console.log('contas ok');
 

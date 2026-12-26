@@ -13,7 +13,7 @@ Aplicação a partir deste repositório, branch `main`, 512 MB, 1 vCPU, entrada 
 | Variável | Para quê |
 |---|---|
 | `DATABASE_URL` | Postgres `efcsys` |
-| `SESSION_SECRET` | assina o login e os códigos |
+| `SESSION_SECRET` | opcional: assina o login e os códigos. Vazia, o app cria a dele e guarda no banco |
 | `ADMIN_EMAIL` | quem confirma este e-mail (Google ou código) vira Administrador Master |
 | `GOOGLE_CLIENT_ID` | botão do Google (vazio: não aparece) |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USUARIO`, `SMTP_SENHA`, `EMAIL_REMETENTE` | código de senha por e-mail (vazio: só senha provisória do Admin) |
