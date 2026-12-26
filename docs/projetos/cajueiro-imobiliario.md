@@ -115,5 +115,4 @@ Sugestões do Claude, ainda não aprovadas:
 - Dados e mesas liberados por nível.
 - Eventos de época: São João e Pré-Caju, com enfeites e cartas próprias.
 - Ranking e conquistas.
-- Convite da sala pelo WhatsApp.
 - Boneco Caju igual ao da logo.
