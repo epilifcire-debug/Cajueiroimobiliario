@@ -98,3 +98,7 @@ Aceito como está: pessoa conectada que deixa o robô jogar até o fim ganha XP.
 - **Cartas** (`public/cartas.js`): uma cena animada por carta, na ordem de `CARTAS`, desenhada por código. A carta mostra o verso, vira e fica 4 s (tocar fecha antes); depois resta o painel com o desenho parado. `DURA.carta` acompanha esse tempo. Sorte toca fanfarra com palmas e Revés trombone triste (`musica` em `cena.js`).
 - **Catedral** em 3D do Tripo, a partir de arte do Eric no Gemini (`m/marco_catedral.*`); se não carregar, fica a feita por código.
 - **Correção**: desde a 1.3.0 aparecia "A internet falhou ao carregar a mesa" a cada jogada; era um nome repetido (`antes`) em `app.js`, não a internet.
+
+## Ideias para depois (Eric, 26/12/2026; nada feito ainda)
+- **Dados** para escolher: cores diferentes, transparente, com algum efeito.
+- **Mesas/cenários** no lugar da ilha com o mar em volta: Mata Atlântica, mesa de bar, mesa de madeira boa, ilha vulcânica.
