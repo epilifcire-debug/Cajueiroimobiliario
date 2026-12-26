@@ -1,8 +1,9 @@
 // Regras do Cajueiro Imobiliário. Não conhece tela nem rede: roda no servidor, no navegador (treino) e nos testes.
 // Dinheiro em milhares. O estado é JSON puro; o acaso entra por `rnd` (função 0..1), para o servidor sortear.
-import { CASAS, CASA, CARTAS, HABEAS, CADEIA, BONECOS } from './dados.js';
+import { CASAS, CASA, CARTAS, HABEAS, CADEIA, BONECOS, tempoAnda } from './dados.js';
 
-export const INICIAL = 2558, VOLTA = 200, FIANCA = 50, PRESO = 10, RODADAS = { rapido: 30, completo: 150 };
+// EXTRA: a cada posição na ordem, um pouco mais de dinheiro. Sem isso, com 4 na mesa, o 1º vencia 29% e o 4º 20%
+export const INICIAL = 2558, EXTRA = 150, VOLTA = 200, FIANCA = 50, PRESO = 10, RODADAS = { rapido: 20, completo: 150 };
 const PCT = [.15, .75, 1.8, 3.75, 4.8, 6], CIAS = CASAS.map((c, i) => c.c ? i : -1).filter(i => i >= 0);
 export const GRUPOS = [0, 1, 2, 3, 4, 5, 6, 7].map(g => CASAS.map((c, i) => c.g === g ? i : -1).filter(i => i >= 0));
 const dado = rnd => 1 + Math.floor(rnd() * 6), embaralha = (l, rnd) => { for (let i = l.length; i-- > 1;) { const j = Math.floor(rnd() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; };
@@ -21,7 +22,7 @@ export function novoJogo({ modo = 'rapido', dupla = false, jogs }, rnd) {
   return {
     modo, dupla, ordem, vez: 0, rodada: 1, fase: 'rolar', iguais: 0, dados: null, carta: null, divida: null, proposta: null, propostas: 0, fim: null, tiros, tit: {}, quebras: 0, n: 0, recusas: {},
     baralho: embaralha([...CARTAS.keys()], rnd),
-    jog: jogs.map(({ nome, boneco, robo = false, time = 0 }) => ({ nome, boneco, robo, time, grana: INICIAL, casa: 0, preso: 0, habeas: 0, falido: 0, f: {} })),
+    jog: jogs.map(({ nome, boneco, robo = false, time = 0 }, j) => ({ nome, boneco, robo, time, grana: INICIAL + EXTRA * ordem.indexOf(j), casa: 0, preso: 0, habeas: 0, falido: 0, f: {} })),
   };
 }
 
@@ -249,4 +250,4 @@ export const nivel = x => { let n = 1; while (n < 50 && x >= xpDoNivel(n + 1)) n
 export const noLugarDeGente = a => a.t === 'mandar' ? null : a.t === 'propor' ? { t: 'rolar' } : a.t === 'aceitar' ? { t: 'recusar' } : a;
 // quanto dura, em ms, a animação dos acontecimentos (o robô e o relógio esperam por ela)
 const DURA = { dados: 1500, carta: 4500, recebe: 900, paga: 900, compra: 1000, preso: 1100, trocou: 1200, faliu: 1800, vez: 300, denovo: 300 };
-export const duracao = (s, ev = []) => ev.reduce((t, e) => t + (e.t === 'anda' ? (e => 300 + (e.voa ? 600 + 150 : e.ms + 160))(BONECOS.find(b => b.k === s.jog[e.j].boneco).e) * (e.n ?? 1) : DURA[e.t] || 500), 0);
+export const duracao = (s, ev = []) => ev.reduce((t, e) => t + (e.t === 'anda' ? tempoAnda(BONECOS.find(b => b.k === s.jog[e.j].boneco).e, e.n) : DURA[e.t] || 500), 0);

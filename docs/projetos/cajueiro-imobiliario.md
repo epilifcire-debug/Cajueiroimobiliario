@@ -12,7 +12,7 @@ Passe pago, loja, ranking, chat livre, app nas lojas, espectador, matchmaking co
 ## Como funciona
 1. **Abrir:** "Jogar sem conta" (contra 3 robôs, no próprio aparelho, sem XP) ou entrar (usuário ou e-mail + senha, ou Google).
 2. **Início:** nível, criar sala, entrar por código.
-3. **Sala:** quem criou escolhe rápido (30 rodadas) ou completo (até sobrar um; trava de 150 rodadas), individual ou duplas, e põe ou tira robôs. Duplas são sempre 4: robôs completam; times escolhidos ou sorteados.
+3. **Sala:** quem criou escolhe rápido (20 rodadas) ou completo (até sobrar um; trava de 150 rodadas), individual ou duplas, e põe ou tira robôs. Duplas são sempre 4: robôs completam; times escolhidos ou sorteados.
 4. **Boneco:** 30 s para escolher sem repetir; quem demora recebe um sorteado. Só visual. Liberados por nível.
 5. **Partida:** servidor sorteia, confere e transmite. 45 s por decisão (30 s para responder proposta); passou, o robô joga até a pessoa voltar. O robô no lugar de gente nunca propõe nem aceita negócio.
 6. **Fim:** classificação, XP detalhado, nível novo e boneco liberado; jogar de novo na mesma sala.
@@ -112,6 +112,18 @@ Aceito como está: pessoa conectada que deixa o robô jogar até o fim ganha XP.
 - Regra do Eric: Blender primeiro; Tripo só para o que não sai bem nele.
 
 ## Versão 1.8.0 (26/12/2026)
+Ajustes de jogo, a partir de milhares de partidas simuladas. Nada mudou em modelos e cenário.
+- **Ritmo:** `PULO` em `dados.js` deixa o pulo duas vezes mais rápido. `tempoAnda` diz quanto a animação dura; servidor, robô e relógio esperam por ela (antes esperavam bem mais que o necessário, sobretudo no Papagaio). Quem mexer no movimento em `cena.js` ajusta `tempoAnda`.
+- **Modo rápido** com 20 rodadas (eram 30).
+- **Dinheiro inicial por ordem:** `EXTRA`, $ 150 mil a mais a cada posição. Antes, com 4 jogadores, o 1º vencia 29% e o 4º 20%.
+- **Volume geral** (`VOLUME` em `cena.js`) com limitador: os sons estavam baixos demais para celular.
+- **Celular pequeno em pé** (até 620 px de altura): a ficha do lugar encolhe e os botões de compra cabem.
+- **Dica** de construir na primeira vez que a pessoa cai no próprio terreno (some depois; `dicaObra` no aparelho).
+
+## Versão 1.8.1 (26/12/2026)
+- **Som equilibrado:** a fanfarra da Sorte e o trombone do Revés (`nv` em `musica`) saíam no limite e os outros sons baixos; agora ficam próximos.
+
+## Versão 1.9.0 (26/12/2026)
 - **Carros, ônibus e pessoas** novos, do Blender (`ferramentas/vida.py`; o que ele divide com `casas.py` está em `base.py`). Pernas e braços balançam no passo.
 - **Movimento por qualidade** (pedido do Eric): Alta, tudo se mexe; Média, mar e carros se mexem e as pessoas ficam paradas; Baixa, tudo parado. Carros e gente agora aparecem na Baixa.
 
