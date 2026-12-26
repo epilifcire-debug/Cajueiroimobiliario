@@ -71,6 +71,8 @@ for (const [modo, dupla, n] of [['completo', false, 4], ['completo', true, 4], [
   }
   console.log(`${modo}${dupla ? ' dupla' : ''} ${n}j: rodadas ${q(rod, .25)}/${q(rod, .5)}/${q(rod, .75)} · dados ${q(jogadas, .5)} · falências ${(fal.reduce((a, b) => a + b) / N).toFixed(1)} · até o limite ${Math.round(100 * limite[0] / N)}% · vitórias por ordem ${prim.map(v => Math.round(100 * v / N))} · XP médio ${Math.round(pontos.reduce((a, b) => a + b) / pontos.length)}`);
 }
+// carros e pessoas: a volta da quadra fecha sem salto e nunca sai da pista
+{ const { volta } = await import('../public/volta.js'), p = volta([-4.5, -1.45, 1.3, 4.5], .085, .1); let a = p.em(0); for (let i = 1; i <= 400; i++) { const b = p.em(p.L * i / 400); assert.ok(Math.hypot(b[0] - a[0], b[1] - a[1]) < p.L / 399 + 1e-6 && b[0] >= -4.416 && b[0] <= -1.534 && b[1] >= 1.384 && b[1] <= 4.416, 'volta ' + i); a = b; } }
 console.log('REGRAS OK');
 { // caiu no próprio terreno: constrói ali mesmo, quantas quiser, sem o grupo completo; saiu dali, não constrói mais
   const s = mesa(2); s.ordem = [0, 1]; s.tit = { 3: { d: 0, c: 0, h: 0 }, 1: { d: 1, c: 2, h: 0 } }; nao(s, 0, { t: "construir", c: 3 }, /construir/); ok(s, 0, { t: "rolar" }, fila(1, 2)); assert.equal(s.obra, 3);

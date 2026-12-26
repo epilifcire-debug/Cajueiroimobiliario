@@ -16,14 +16,14 @@
   <div id="vCodigo" hidden><h2>Digite o código</h2><p style="margin-bottom:12px">Se a conta tiver e-mail cadastrado, o código chega em instantes. Sem e-mail, peça ajuda a quem administra o jogo.</p><div class="otp otp--digitando" id="otp"></div><div class="linha"><button type="button" class="fio" id="bReenviar">Reenviar código</button><button type="button" class="fio" data-v="vEntrar">Voltar para entrar</button></div></div>
   <form id="vNova" hidden><h2>Senha nova</h2><label for="nSenha">Senha nova, com 6 ou mais caracteres</label><input id="nSenha" type="password" autocomplete="new-password" required minlength="6"><label for="nConf">Repita a senha</label><input id="nConf" type="password" autocomplete="new-password" required minlength="6"><button class="ir" style="margin-top:14px">Salvar e entrar</button></form>
   <p class="msg" id="msgLogin" role="alert"></p>
-  <div class="pe"><span><a href="/privacidade.html">Privacidade</a><br><a href="/creditos.html">Créditos</a></span><span style="text-align:right"><a href="https://www.efcsys.com" target="_blank" rel="noopener">by: efcsys</a><br><span class="versao"></span></span></div>
+  <div class="pe"><span><a href="/privacidade.html">Privacidade</a><br><a href="/creditos.html">Créditos</a><br><button class="bQualidade link">Qualidade do jogo</button></span><span style="text-align:right"><a href="https://www.efcsys.com" target="_blank" rel="noopener">by: efcsys</a><br><span class="versao"></span></span></div>
 </div></section>
 
 <section class="tela" id="inicio" hidden><h1 class="marca"><img src="/icons/logo.webp" alt="Cajueiro Imobiliário" width="900" height="601"></h1><div class="vao"></div>
 <div class="painel rola"><div class="cabeca"><button id="bPerfil" aria-label="Editar perfil"><img id="fotoEu" class="foto" alt=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button><h2 id="oi"></h2><span id="nv"></span></div><div class="barra" style="margin:8px 0 4px"><i id="xpBarra"></i></div><p id="xpTxt" style="font-size:14px;color:var(--tinta2)"></p>
 <button class="ir" id="bCriar" style="margin-top:10px">Criar sala</button>
 <form id="fSala" style="display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end"><div><label for="cod">Código da sala</label><input id="cod" maxlength="4" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase;letter-spacing:.2em" required></div><button style="min-width:110px">Entrar</button></form>
-<div class="duas" style="margin-top:8px"><button id="bTreino2">Treinar com robôs</button><button id="bAlbum">Meus bonecos</button><button id="bRegras">Como se joga</button><button id="bAdmin" hidden>Administrar</button></div>
+<div class="duas" style="margin-top:8px"><button id="bTreino2">Treinar com robôs</button><button id="bAlbum">Meus bonecos</button><button id="bRegras">Como se joga</button><button class="bQualidade">Qualidade do jogo</button><button id="bAdmin" hidden>Administrar</button></div>
 <p class="msg" id="msgInicio" role="alert"></p>
 <div class="pe"><button class="fio" id="bSairConta" style="padding:0">Sair da conta</button><span style="text-align:right"><a href="https://www.efcsys.com" target="_blank" rel="noopener">by: efcsys</a><br><span class="versao"></span></span></div></div></section>
 
@@ -39,8 +39,8 @@
 
 <section class="tela" id="jogo" hidden><div id="jogs"></div><div id="aviso" role="status"></div><div class="vao"></div>
 <div class="painel" id="carta" hidden aria-live="polite"></div>
-<div class="painel"><p id="status"></p><div class="pilha" id="acoes"></div>
-<div class="tres"><button id="bLugares">Lugares</button><button id="bTroca">Negociar</button><button id="bVista" aria-pressed="false">Ver tudo</button><button id="bMais">Mais</button></div></div></section>
+<div class="painel" id="comando"><p id="status"></p><div class="pilha" id="acoes"></div>
+<div class="tres"><button id="bLugares"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#C7391B" d="M12 2.5 1.8 11.6h20.4z"/><path fill="#FFF7E3" d="M4.8 11.6h14.4v9.4H4.8z"/><path fill="#2F78B7" d="M10 14.5h4V21h-4z"/><path d="M12 2.5 1.8 11.6h3v9.4h14.4v-9.4h3zM10 21v-6.5h4V21"/></svg><span>Lugares</span></button><button id="bTroca"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#2C9A4E" d="M2.5 8h11V4.2L21.5 10l-8 .1H2.5z" stroke-width="1.6"/><path fill="#F2B632" d="M21.5 16h-11v3.8L2.5 14l8-.1h11z" stroke-width="1.6"/></svg><span>Negociar</span></button><button id="bVista" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#7CC36A" d="m2 6 6.5-2.5 7 2.5L22 3.5v14.5l-6.5 2.5-7-2.5L2 20.5z"/><path fill="#5FBFC4" d="M8.5 3.5 15.5 6v14.5l-7-2.5z"/><path d="m2 6 6.5-2.5 7 2.5L22 3.5v14.5l-6.5 2.5-7-2.5L2 20.5zM8.5 3.5V18M15.5 6v14.5"/><path fill="#C7391B" d="M12 14c-2-2.3-3-3.8-3-5.2a3 3 0 0 1 6 0c0 1.4-1 2.9-3 5.2z"/></svg><span>Ver tudo</span></button><button id="bMais"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#8FA3AE" d="M10 2.5h4l.6 2.8 2 1.1 2.7-.9 2 3.5-2.1 1.9v2.2l2.1 1.9-2 3.5-2.7-.9-2 1.1-.6 2.8h-4l-.6-2.8-2-1.1-2.7.9-2-3.5 2.1-1.9v-2.2L2.7 9l2-3.5 2.7.9 2-1.1z"/><circle cx="12" cy="12" r="3.4" fill="#FFF7E3"/></svg><span>Mais</span></button></div></div></section>
 
 <dialog id="folha"></dialog>
 <div class="faixaTopo" id="fxCon" hidden>Sem conexão. Tentando de novo…</div>

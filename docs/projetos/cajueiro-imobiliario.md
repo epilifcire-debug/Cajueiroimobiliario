@@ -88,3 +88,8 @@ Aceito como está: pessoa conectada que deixa o robô jogar até o fim ganha XP.
 - **Fotos** nas 28 casas e na carta do lugar, da Wikimedia Commons; crédito em `FOTOS` (dados.js) e `/creditos.html`. Seis são ilustrativas por falta de foto livre do lugar: Orlinha, Paróquia São José, Aruana, Orla do Pôr do Sol, Catamarã e Feira do Turista.
 - **Centro**: `public/maquetes.js` (miniaturas numa malha só) e a árvore 3D do Eric em duas versões leves (`m/arvore_g.json`, `m/arvore_m.json`).
 
+## Versão 1.3.0 (26/12/2026)
+- **Centro vivo**: `agua.js` (rio e mar com ondas e espuma), `vida.js` (ruas, carros, ônibus e pessoas; cada quadra tem a sua volta, sempre à direita), casario, coqueiros, casas, hotéis e dados refeitos. Som de ondas por código, dentro do botão de som.
+- **Casas sem lugar** têm desenho próprio em `desenhos.js`. A Receita Federal usa um leão: o símbolo oficial é marca do governo.
+- **Qualidade** (`setQualidade` em `cena.js`): Alta, Média e Baixa, salva no aparelho. Sem escolha, o jogo desce um nível sozinho abaixo de 30 quadros por segundo.
+- **Placar e painel** refeitos: anel do tempo da vez, coroa de quem está mais rico, fita com a cor dos lugares e o valor que entra ou sai.
