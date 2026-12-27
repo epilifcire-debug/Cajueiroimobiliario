@@ -39,3 +39,4 @@ Arquivo fora da tabela: veja no histórico do Git quem mexeu por último e avise
 Formato: data, de quem para quem, o que saber. Quem resolver apaga o recado.
 
 - 26/12/2026, código para gráficos: desde a 1.8.0 o pulo é duas vezes mais rápido e o som passa por um volume geral. Veja as duas primeiras ligações e a de som, acima.
+- 27/12/2026, código para gráficos: na 1.10.0 a placa da rodada e o som ocupam uma faixa logo abaixo dos jogadores. Ao mexer na câmera, não conte com esse espaço livre.

@@ -4,7 +4,7 @@ import { COR, GRUPO, CASA, CASAS, FOTOS, CARTAS, BONECOS } from './dados.js';
 import { pintaCarta, revela } from './cartas.js';
 import { temArte, alturaArte, desenha } from './desenhos.js';
 import { novoJogo, age, robo, daVez, duracao, noLugarDeGente, mesmoTime, grupoCheio, aluguel, tabela, patrimonio, podeConstruir, maxObra, podeVenderCasa, podeHipotecar, resgate, temCasa, xpDoNivel, nivel, RODADAS, FIANCA } from './regras.js';
-const VERSAO = 'v1.9.1', $ = i => document.getElementById(i), calmo = matchMedia('(prefers-reduced-motion:reduce)').matches, dorme = ms => new Promise(r => setTimeout(r, ms));
+const VERSAO = 'v1.10.0', $ = i => document.getElementById(i), calmo = matchMedia('(prefers-reduced-motion:reduce)').matches, dorme = ms => new Promise(r => setTimeout(r, ms));
 document.querySelectorAll('.versao').forEach(e => e.textContent = VERSAO);
 const mil = v => v.toLocaleString('pt-BR') + ' mil', din = v => '$\u00a0' + Math.round(v * 1000).toLocaleString('pt-BR');
 const el = (t, x, c) => { const e = document.createElement(t); if (x != null) e.textContent = x; if (c) e.className = c; return e; }, bt = (x, f, c) => { const b = el('button', x, c); b.type = 'button'; b.onclick = f; return b; };
@@ -86,7 +86,7 @@ function pintaSala() {
   const nomeT = t => t === 0 ? 'Dupla vermelha' : t === 1 ? 'Dupla azul' : 'Sem dupla ainda';
   $('gente').replaceChildren(...S.gente.map(g => { const l = el('li'); l.append(imagem(fotoUrl(g.foto), 'foto'), el('span', g.nome + (g.id === S.dono ? ' (anfitrião)' : ''))); if (S.dupla) { l.style.borderLeft = `8px solid ${g.time === null ? '#B99A62' : DUPLA[g.time][0]}`; if (g.id === euId()) { const b = bt(g.time === null ? 'Entrar numa dupla' : 'Trocar', () => manda({ t: 'time', time: g.time === 0 ? 1 : 0 })); b.style.marginLeft = 'auto'; l.append(b); } else l.append(el('small', nomeT(g.time))); } else l.append(el('small', g.online ? 'Nível ' + g.nivel : 'Sem conexão')); return l; }), ...(S.robos ? [el('li', S.robos > 1 ? S.robos + ' robôs' : '1 robô')] : []), ...(S.gente.length + S.robos < 4 ? [el('li', `Cabem mais ${4 - S.gente.length - S.robos}`)] : []));
   $('mexe').hidden = !dono; $('bRobo').hidden = $('bTiraRobo').hidden = S.dupla; $('bRobo').disabled = S.gente.length + S.robos >= 4; $('bTiraRobo').disabled = !S.robos; $('bSortear').hidden = !S.dupla;
-  $('bEscolher').disabled = !dono || S.gente.length + S.robos < 2; $('bEscolher').textContent = dono ? 'Escolher bonecos' : 'Esperando quem criou a sala';
+  $('bEscolher').disabled = !dono || S.gente.length + S.robos < 2; $('bEscolher').textContent = dono ? (S.gente.length + S.robos < 2 ? 'Chame alguém ou ponha um robô' : 'Escolher bonecos') : 'Esperando quem criou a sala';
 }
 let sel = null, fimEsc = 0; const enfs = () => memo.le('enf', Object.keys(ENF)).filter(e => ENF[e] && nivel(eu?.xp || 0) >= ENF[e][0]);
 BONECOS.forEach(b => { const x = bt('', () => olha(b.k)), m = new Image(); m.src = `/m/t_${b.k}.webp`; m.alt = b.n; x.dataset.k = b.k; x.append(m); $('lista').append(x); });
@@ -163,15 +163,21 @@ function chips(vez) {
     const e = l.saiu ? 'saiu' : l.id !== null && !l.online ? 'sem sinal' : l.auto ? 'robô' : p.preso ? 'preso' : ''; if (e) b.append(el('em', e));
     b.setAttribute('aria-label', `${nome(j)}, ${p.falido ? 'faliu' : din(d)}, ${t.length} ${t.length === 1 ? 'lugar' : 'lugares'}${j === lider ? ', na frente' : ''}${e ? ', ' + e : ''}${j === v ? ', na vez' : ''}`); return b;
   })); tempoVez();
+  const tot = g.modo === 'rapido' ? RODADAS.rapido : 0, r = Math.min(g.rodada, RODADAS[g.modo]), pl = $('rodada'), tx = g.fim ? 'Fim de jogo' : r === tot ? 'Última rodada!' : `Rodada ${r}${tot ? ' de ' + tot : ''}`;
+  if (pl.textContent !== tx) pl.textContent = tx; pl.style.setProperty('--p', tot ? r / tot : 0); pl.classList.toggle('ultima', !g.fim && r === tot);
 }
 const tempoVez = () => { const m = document.querySelector('.jog.vez .med'); if (m) m.style.setProperty('--p', limite ? Math.max(0, Math.min(1, (limite - Date.now()) / 45e3)) : 1); };
 // quem conduz a tela agora: botões do momento
 const fim = () => { chips(); pinta(); };
 function relogioTxt() { tempoVez(); const e = $('relogio'); if (e && limite && !(j0 => j0 >= 0 && (S.lug[j0].id === null || S.lug[j0].auto))(S.jogo.proposta ? S.jogo.proposta.para : daVez(S.jogo))) { const s = Math.max(0, Math.min(45, Math.ceil((limite - Date.now()) / 1000))); e.textContent = s < 60 ? s + ' s' : ''; e.classList.toggle('pouco', s <= 10); } }
 const jogar = a => { $('acoes').querySelectorAll('button').forEach(b => b.disabled = true); setTimeout(() => $('acoes').querySelectorAll('button').forEach(b => b.disabled = false), 2500); manda({ t: 'jogar', n: S.jogo.n, a }); };
+// por que não dá para negociar agora ('' = dá)
+function naoTroca() {
+  const g = S.jogo, j = meu(); return g.fim ? 'A partida acabou.' : j < 0 || g.jog[j].falido ? 'Você está só assistindo.' : g.proposta ? 'Já tem uma proposta na mesa.' : daVez(g) !== j ? 'Espere a sua vez para negociar.' : g.fase === 'comprar' ? 'Primeiro decida se compra este lugar.' : g.fase === 'divida' ? 'Primeiro resolva a dívida.' : ['rolar', 'livre'].includes(g.fase) ? '' : 'Agora não dá para negociar.';
+}
 function pinta() {
   if (animando && fila.length) return; const g = S.jogo, j = meu(), v = daVez(g), p = g.jog[j], A = [], st = $('status'), poe = (x, f, c) => A.push(bt(x, f, c)); st.replaceChildren();
-  $('bTroca').disabled = !(j === v && ['rolar', 'livre'].includes(g.fase) && !g.proposta); $('bLugares').disabled = j < 0;
+  $('bTroca').setAttribute('aria-disabled', !!naoTroca()); $('bLugares').disabled = j < 0;
   if (g.fim) { st.textContent = 'Fim de jogo'; poe('Ver resultado', mostraFim, 'ir'); if (folhaNome !== 'fim' && fimVisto !== g) { fimVisto = g; mostraFim(); } else if (folhaNome === 'fim') mostraFim(); }
   else if (j >= 0 && S.lug[j].auto) { st.textContent = 'O robô está jogando por você'; poe('Voltar a jogar', () => manda({ t: 'voltei' }), 'ir'); }
   else if (g.proposta) { const q = g.proposta; if (q.para === j) { st.textContent = 'Você recebeu uma proposta'; poe('Ver proposta', verProposta, 'ir'); if (folhaNome !== 'proposta') verProposta(); } else { st.textContent = `${nome(q.para)} está pensando na proposta`; if (q.de === j) poe('Cancelar proposta', () => jogar({ t: 'recusar' })); } }
@@ -235,15 +241,20 @@ function troca() {
   let valor = ''; desenha();
 }
 const avisoFolha = t => { F.querySelector('.msg')?.remove(); F.append(el('p', t, 'msg')); };
-$('bTroca').onclick = troca;
+$('bTroca').onclick = () => naoTroca() ? avisa(naoTroca(), 2600) : troca();
 function verProposta() {
   const q = S.jogo.proposta, l = (t, cs, v) => [el('h3', t), ...cs.map(c => { const o = el('div', null, 'opc'), i = el('i'), k = CASAS[c]; i.style.background = k.g !== undefined ? COR[k.g] : '#7FB3C4'; o.append(i, el('span', k.n), el('small', mil(k.p) + (S.jogo.tit[c]?.h ? ', hipotecado' : ''))); return o; }), ...(v ? [el('div', din(v), 'opc')] : []), ...(!cs.length && !v ? [el('p', 'Nada')] : [])];
   folha('proposta', `Proposta de ${nome(q.de)}`, ...l('Você recebe', q.dou, q.douG), ...l('Você entrega', q.quero, q.queroG), acoesDe(bt('Aceitar', () => { fecha(); jogar({ t: 'aceitar' }); }, 'ir'), bt('Recusar', () => { fecha(); jogar({ t: 'recusar' }); })));
 }
 
 /* ---------- fim ---------- */
+// de onde veio o patrimônio, para a pessoa entender por que ganhou ou perdeu
+function riqueza(g, j) {
+  const l = Object.entries(g.tit).filter(([, t]) => t.d === j), casas = l.reduce((v, [c, t]) => v + (t.c ? t.c * CASA[CASAS[c].g] / 2 : 0), 0), n = l.length;
+  return [`dinheiro ${mil(g.jog[j].grana)}`, n && `${n} ${n > 1 ? 'lugares' : 'lugar'} ${mil(patrimonio(g, j) - g.jog[j].grana - casas)}`, casas && `casas ${mil(casas)}`].filter(Boolean).join(' · ');
+}
 function mostraFim() {
-  const g = S.jogo, j = meu(), w = g.fim.venc, eu1 = w.includes(j), t = el('table', null, 'tab'); g.fim.ordem.forEach((x, i) => { const r = t.insertRow(); r.insertCell().textContent = `${i + 1}º ${nome(x)}`; r.insertCell().textContent = g.jog[x].falido ? `faliu na rodada ${g.jog[x].falido}` : din(patrimonio(g, x)); });
+  const g = S.jogo, j = meu(), w = g.fim.venc, eu1 = w.includes(j), t = el('table', null, 'tab'); g.fim.ordem.forEach((x, i) => { const r = t.insertRow(); const quem = r.insertCell(); quem.textContent = `${i + 1}º ${nome(x)}`; if (!g.jog[x].falido) quem.append(el('small', riqueza(g, x))); r.insertCell().textContent = g.jog[x].falido ? `faliu na rodada ${g.jog[x].falido}` : din(patrimonio(g, x)); });
   const f = [el('p', `${S.modo === 'rapido' ? 'Partida rápida' : 'Partida completa'}${S.dupla ? ' em duplas' : ''}, ${g.fim.rodada} rodadas`), t], P = S.premios?.[j];
   if (treino) f.push(el('p', token ? 'Treino não dá XP. Crie uma sala para subir de nível.' : 'Crie uma conta para jogar com amigos, ganhar XP e liberar bonecos.'));
   else if (P) { if (!P.fora) { const x = el('table', null, 'tab'); for (const [a, b] of [['Terminar a partida', P.base], ['Colocação', P.lugar], ['Feitos (grupo, hotel, falência)', P.feitos], ['Multiplicador', '× ' + P.mult.toFixed(2).replace('.', ',')], ['XP ganho', '+' + P.total]]) { const r = x.insertRow(); r.insertCell().textContent = a; r.insertCell().textContent = b; } f.push(x); } const a = nivel(P.antes), n = nivel(P.depois), nov = BONECOS.filter(b => b.nv > a && b.nv <= n), en = Object.values(ENF).filter(([v]) => v > a && v <= n); if (eu) eu.xp = P.depois; if (n > a) f.push(el('h3', `Você subiu para o nível ${n}!`)); for (const b of nov) { const o = el('div', null, 'opc'), m = new Image(); m.src = `/m/t_${b.k}.webp`; m.alt = ''; m.height = 48; o.append(m, el('span', b.n + ' liberado!')); f.push(o); } for (const [, x] of en) f.push(el('div', x + ' liberado!', 'opc')); } else f.push(el('p', 'Somando o XP…'));
@@ -255,7 +266,24 @@ const festejou = new WeakSet();
 /* ---------- mais: frases, som, regras, bonecos, admin ---------- */
 $('bVista').onclick = e => { const b = e.currentTarget, v = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', v); b.lastChild.textContent = v ? 'De perto' : 'Ver tudo'; C.setTudo(v); if (v) $('carta').hidden = true; };
 const frase = m => { const j = S?.lug?.findIndex(l => l.id === m.id); if (j >= 0) avisa(`${nome(j)}: ${FRASES[m.n]}`, 2800); };
-$('bMais').onclick = () => { const s = memo.le('som', true), fr = el('div', null, 'frases'); fr.append(...FRASES.map((x, n) => bt(x, () => { fecha(); manda({ t: 'frase', n }); }))); const g = S.jogo; folha('mais', `Rodada ${Math.min(g.rodada, RODADAS[g.modo])}${g.modo === 'rapido' ? ' de ' + RODADAS.rapido : ''}`, ...(treino ? [] : [el('h3', 'Falar com a mesa'), fr]), acoesDe(bt(s ? 'Desligar o som' : 'Ligar o som', () => { memo.poe('som', !s); C.setSom(!s); fecha(); }), bt('Qualidade do jogo', qualidade), bt('Como se joga', regras), bt('Sair da partida', () => folha('sair', 'Sair da partida?', el('p', treino ? 'O treino termina aqui.' : g.fim || g.jog[meu()]?.falido ? 'Seu XP já está garantido.' : 'Um robô joga no seu lugar e você fica sem o XP desta partida.'), acoesDe(bt('Sair da partida', () => { fecha(); manda({ t: 'sair' }); }, 'ir'), bt('Continuar jogando', fecha)))), bt('Fechar', fecha))); };
+// sair, pelo botão ou pelo Voltar do Android: diz o que se perde. Devolve false quando não há nada a perder
+function pedeSair() {
+  if (!S) return false; const g = S.jogo;
+  folha('sair', g ? 'Sair da partida?' : 'Sair da sala?', el('p', treino ? 'O treino termina aqui.' : !g ? 'Você deixa esta sala.' : g.fim || g.jog[meu()]?.falido ? 'Seu XP já está garantido.' : 'Um robô joga no seu lugar e você fica sem o XP desta partida.'), acoesDe(bt(g ? 'Sair da partida' : 'Sair da sala', () => { fecha(); manda({ t: 'sair' }); }, 'ir'), bt(g ? 'Continuar jogando' : 'Ficar', fecha)));
+  return true;
+}
+// Voltar do Android: fecha o que estiver aberto ou pergunta, em vez de sair do jogo no meio da partida.
+// O navegador só respeita uma entrada do histórico criada depois de um toque, por isso ela é posta no clique.
+let voltaPronta = history.state?.volta === 1;
+addEventListener('click', () => { if (!voltaPronta) { voltaPronta = true; history.pushState({ volta: 1 }, ''); } }, true);
+addEventListener('popstate', () => {
+  voltaPronta = false;
+  const d = document.querySelector('dialog[open]');
+  if (d) d.close(); else if (!pedeSair()) history.back();
+});
+function rotuloSom() { const s = memo.le('som', true); $('somOnda').toggleAttribute('hidden', !s); $('somX').toggleAttribute('hidden', s); $('bSom').setAttribute('aria-label', s ? 'Desligar o som' : 'Ligar o som'); }
+$('bSom').onclick = () => { const s = !memo.le('som', true); memo.poe('som', s); C.setSom(s); rotuloSom(); if (s) C.toca([392, 523]); }; rotuloSom();
+$('bMais').onclick = () => { const fr = el('div', null, 'frases'); fr.append(...FRASES.map((x, n) => bt(x, () => { fecha(); manda({ t: 'frase', n }); }))); const g = S.jogo; folha('mais', `Rodada ${Math.min(g.rodada, RODADAS[g.modo])}${g.modo === 'rapido' ? ' de ' + RODADAS.rapido : ''}`, ...(treino ? [] : [el('h3', 'Falar com a mesa'), fr]), acoesDe(bt('Qualidade do jogo', qualidade), bt('Como se joga', regras), bt('Sair da partida', pedeSair), bt('Fechar', fecha))); };
 function regras() {
   const p = (h, ...t) => [el('h3', h), ...t.map(x => { const e = el('p', x); e.style.marginTop = '6px'; return e; })];
   folha('regras', 'Como se joga', ...p('Objetivo', 'Compre lugares, cobre aluguel e termine com o maior patrimônio. No rápido, vence quem estiver mais rico depois de 20 rodadas. No completo, quem sobrar.'), ...p('Na sua vez', 'Jogue os dados e ande. Caiu num lugar livre? Pode comprar. Tem dono? Paga aluguel. Dados iguais dão outra jogada, mas três vezes seguidas levam à Detenção.', 'Quem tira o menor número nos dados começa. Para compensar, cada um na fila começa com $ 150.000 a mais que o anterior. Cada volta pelo Início rende $ 200.000.'), ...p('Casas e hotéis', 'Caiu num terreno seu? O jogo pergunta se quer melhorar e quantas casas de uma vez: até 4 e depois um hotel. O aluguel sobe muito.', 'Com todos os lugares de uma cor, o aluguel do terreno vazio dobra e você constrói em qualquer vez sua, por igual, em Lugares.'), ...p('Sem dinheiro', 'Venda casas ao banco pela metade ou hipoteque. Para resgatar, paga a metade do preço mais 20%. Se nada resolver, é falência.'), ...p('Detenção', `Saia com dados iguais, com a carta Habeas Corpus ou pagando $ 50.000. Na terceira tentativa a fiança é cobrada.`), ...p('Duplas', 'Cada um tem a própria carteira, mas não paga aluguel ao parceiro. Lugares da mesma cor somam para os dois. Na sua vez, toque no parceiro para mandar dinheiro.'), ...p('Tempo', 'São 45 segundos por decisão. Se passar, um robô joga até você voltar.'), acoesDe(bt('Fechar', fecha)));

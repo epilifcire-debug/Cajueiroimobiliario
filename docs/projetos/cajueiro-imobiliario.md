@@ -130,6 +130,14 @@ Ajustes de jogo, a partir de milhares de partidas simuladas. Nada mudou em model
 ## Versão 1.9.1 (26/12/2026)
 - **Logo e ícone** com nome novo (`-v2`). A arte nova é da 1.1.1, mas tinha o mesmo nome da antiga, e quem abriu a 1.0.0 ou a 1.1.0 continuava vendo o caju antigo pelo cache de 7 dias.
 
+## Versão 1.10.0 (27/12/2026)
+Revisão de menu e botões com o guia da skill de jogos (`menu-e-botoes.md`). Modelos e cenário não mudaram.
+- **Placa da rodada** (`#rodada`) e **botão de som** no alto, abaixo dos jogadores. A barrinha anda com a partida; na última rodada a placa fica vermelha.
+- **Voltar do Android** abre "Sair da partida?" (`pedeSair` em `app.js`). A entrada do histórico é criada no primeiro toque, porque o navegador ignora a que nasce sem toque.
+- **Negociar** apagado explica o motivo ao tocar (`naoTroca`); a sala diz que falta alguém.
+- **Resultado** mostra dinheiro, lugares e casas de cada um (`riqueza`).
+- Letras de no mínimo 12 px nos níveis dos bonecos.
+
 ## Futuras atualizações possíveis (nada feito; só começar quando o Eric pedir)
 Pedidas pelo Eric:
 - **Dados** para escolher: cores diferentes, transparente, com efeito.
