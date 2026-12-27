@@ -25,6 +25,7 @@ Arquivo fora da tabela: veja no histórico do Git quem mexeu por último e avise
 - **Outras animações** (dados, cartas, avisos): a espera de cada uma está em `DURA`, em `regras.js`.
 - **Som:** todo som novo chama `liga()` e sai por `geral`, nunca direto em `ac.destination`. Assim respeita o volume e o limitador.
 - **Arquivo `.js` novo em `public/`:** inclua na lista `APP` de `sw.js`, senão o jogo instalado não abre sem internet.
+- **Imagem ou modelo trocado** em `icons`, `m`, `lugares` ou `fonts`: dê um nome novo ao arquivo. Com o mesmo nome, o celular mostra o antigo por até 7 dias.
 - **Regras:** `regras.js` roda no servidor e no celular. Não use nada de tela nem de rede nele.
 - **Números de equilíbrio** (`RODADAS`, `INICIAL`, `EXTRA`): mude só depois de olhar as vitórias por ordem que `npm test` mostra.
 

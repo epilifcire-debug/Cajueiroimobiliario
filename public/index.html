@@ -2,12 +2,12 @@
 <html lang="pt-BR"><head><meta charset="utf-8"><title>Cajueiro Imobiliário</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#1F8A8C"><meta name="description" content="Compre os pontos turísticos de Aracaju, cobre aluguel e fique com a cidade. Jogo de tabuleiro 3D para até 4 pessoas.">
-<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icons/icon-192.png"><link rel="apple-touch-icon" href="/icons/apple-180.png">
-<link rel="preload" href="/icons/logo.webp" as="image"><link rel="preload" href="/fonts/lilita.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/estilo.css">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icons/icon-192-v2.png"><link rel="apple-touch-icon" href="/icons/apple-180-v2.png">
+<link rel="preload" href="/icons/logo-v2.webp" as="image"><link rel="preload" href="/fonts/lilita.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/estilo.css">
 </head><body>
 <canvas id="c" aria-label="Cena 3D do jogo"></canvas>
 
-<section class="tela" id="entrada" hidden><h1 class="marca"><img src="/icons/logo.webp" alt="Cajueiro Imobiliário" width="900" height="601"></h1><p class="sub">Compre Aracaju, um ponto turístico por vez</p><div class="vao"></div>
+<section class="tela" id="entrada" hidden><h1 class="marca"><img src="/icons/logo-v2.webp" alt="Cajueiro Imobiliário" width="900" height="601"></h1><p class="sub">Compre Aracaju, um ponto turístico por vez</p><div class="vao"></div>
 <div class="painel rola card" id="cardLogin">
   <div id="vEscolhe" class="pilha"><button class="ir" id="bTreino">Jogar agora contra robôs</button><p style="text-align:center;font-size:14px">Sem conta e sem XP. Para jogar com amigos, entre:</p><div id="gBtn" style="display:flex;justify-content:center" hidden></div><div class="duas"><button id="bEntrar">Entrar</button><button id="bCriarConta">Criar conta</button></div></div>
   <form id="vEntrar" hidden><h2>Entrar</h2><label for="eLogin">Usuário ou e-mail</label><input id="eLogin" autocomplete="username" autocapitalize="none" required><label for="eSenha">Senha</label><input id="eSenha" type="password" autocomplete="current-password" required><button class="ir" style="margin-top:14px">Entrar</button><div class="linha"><button type="button" class="fio" data-v="vPedir">Criar ou recuperar senha</button><button type="button" class="fio" data-v="vEscolhe">Voltar</button></div></form>
@@ -19,7 +19,7 @@
   <div class="pe"><span><a href="/privacidade.html">Privacidade</a><br><a href="/creditos.html">Créditos</a><br><button class="bQualidade link">Qualidade do jogo</button></span><span style="text-align:right"><a href="https://www.efcsys.com" target="_blank" rel="noopener">by: efcsys</a><br><span class="versao"></span></span></div>
 </div></section>
 
-<section class="tela" id="inicio" hidden><h1 class="marca"><img src="/icons/logo.webp" alt="Cajueiro Imobiliário" width="900" height="601"></h1><div class="vao"></div>
+<section class="tela" id="inicio" hidden><h1 class="marca"><img src="/icons/logo-v2.webp" alt="Cajueiro Imobiliário" width="900" height="601"></h1><div class="vao"></div>
 <div class="painel rola"><div class="cabeca"><button id="bPerfil" aria-label="Editar perfil"><img id="fotoEu" class="foto" alt=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button><h2 id="oi"></h2><span id="nv"></span></div><div class="barra" style="margin:8px 0 4px"><i id="xpBarra"></i></div><p id="xpTxt" style="font-size:14px;color:var(--tinta2)"></p>
 <button class="ir" id="bCriar" style="margin-top:10px">Criar sala</button>
 <form id="fSala" style="display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end"><div><label for="cod">Código da sala</label><input id="cod" maxlength="4" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase;letter-spacing:.2em" required></div><button style="min-width:110px">Entrar</button></form>
@@ -46,7 +46,7 @@
 <div class="faixaTopo" id="fxCon" hidden>Sem conexão. Tentando de novo…</div>
 <div class="faixaTopo" id="fxVersao" role="status" hidden><span>Tem versão nova do jogo</span><button id="bAtualizar">Atualizar agora</button><button id="bDepois">Depois</button></div>
 <div id="dado" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-<div id="abrindo"><h1 class="marca"><img src="/icons/logo.webp" alt="Cajueiro Imobiliário" width="900" height="601"></h1><p id="dica">Regando o cajueiro…</p><div class="barra"><i id="abreBarra" style="transform:scaleX(.1)"></i></div></div>
+<div id="abrindo"><h1 class="marca"><img src="/icons/logo-v2.webp" alt="Cajueiro Imobiliário" width="900" height="601"></h1><p id="dica">Regando o cajueiro…</p><div class="barra"><i id="abreBarra" style="transform:scaleX(.1)"></i></div></div>
 <div id="erro3d" role="alert" hidden><h1>O tabuleiro não abriu</h1><p>Este aparelho não conseguiu mostrar o 3D. Atualize o navegador ou tente em outro celular.</p><button onclick="location.reload()">Tentar de novo</button></div>
 <script type="importmap">{"imports":{"three":"/vendor/three.js"}}</script>
 <script type="module" src="/app.js"></script><noscript>Ative o JavaScript para jogar.</noscript>

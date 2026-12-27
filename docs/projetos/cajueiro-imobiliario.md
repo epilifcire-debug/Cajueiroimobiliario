@@ -127,6 +127,9 @@ Ajustes de jogo, a partir de milhares de partidas simuladas. Nada mudou em model
 - **Carros, ônibus e pessoas** novos, do Blender (`ferramentas/vida.py`; o que ele divide com `casas.py` está em `base.py`). Pernas e braços balançam no passo.
 - **Movimento por qualidade** (pedido do Eric): Alta, tudo se mexe; Média, mar e carros se mexem e as pessoas ficam paradas; Baixa, tudo parado. Carros e gente agora aparecem na Baixa.
 
+## Versão 1.9.1 (26/12/2026)
+- **Logo e ícone** com nome novo (`-v2`). A arte nova é da 1.1.1, mas tinha o mesmo nome da antiga, e quem abriu a 1.0.0 ou a 1.1.0 continuava vendo o caju antigo pelo cache de 7 dias.
+
 ## Futuras atualizações possíveis (nada feito; só começar quando o Eric pedir)
 Pedidas pelo Eric:
 - **Dados** para escolher: cores diferentes, transparente, com efeito.
