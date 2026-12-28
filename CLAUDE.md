@@ -40,3 +40,4 @@ Formato: data, de quem para quem, o que saber. Quem resolver apaga o recado.
 
 - 26/12/2026, código para gráficos: desde a 1.8.0 o pulo é duas vezes mais rápido e o som passa por um volume geral. Veja as duas primeiras ligações e a de som, acima.
 - 27/12/2026, código para gráficos: na 1.10.0 a placa da rodada e o som ocupam uma faixa logo abaixo dos jogadores. Ao mexer na câmera, não conte com esse espaço livre.
+- 28/12/2026, código para gráficos: na 1.11.0 `calmo` em `cena.js` virou variável (troca com `setCalmo`, em Mais > Qualidade do jogo). Use sempre a variável, não `matchMedia`; no CSS, `html.calmo`. A primeira abertura na Alta já está em 4,9 MB e o limite é 5: modelo novo precisa sair de outro ou carregar depois.

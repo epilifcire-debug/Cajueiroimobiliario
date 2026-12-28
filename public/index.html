@@ -4,6 +4,7 @@
 <meta name="theme-color" content="#1F8A8C"><meta name="description" content="Compre os pontos turísticos de Aracaju, cobre aluguel e fique com a cidade. Jogo de tabuleiro 3D para até 4 pessoas.">
 <link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icons/icon-192-v2.png"><link rel="apple-touch-icon" href="/icons/apple-180-v2.png">
 <link rel="preload" href="/icons/logo-v2.webp" as="image"><link rel="preload" href="/fonts/lilita.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/estilo.css">
+<script>{ let c = null; try { c = localStorage.getItem('cajueiro-calmo'); } catch {} document.documentElement.classList.toggle('calmo', c === null ? matchMedia('(prefers-reduced-motion: reduce)').matches : c === 'true'); }</script>
 </head><body>
 <canvas id="c" aria-label="Cena 3D do jogo"></canvas>
 

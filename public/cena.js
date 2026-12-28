@@ -5,7 +5,7 @@ import {maquetes,lerMalha,forma} from './maquetes.js';
 import {agua,correnteza,aguaNoite,aguaSimples} from './agua.js';
 import {vida,RUAS} from './vida.js';
 import {temArte,alturaArte,desenha} from './desenhos.js';
-let qual=2;const $=i=>document.getElementById(i),calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let qual=2,calmo=document.documentElement.classList.contains('calmo');export const setCalmo=v=>{calmo=v};const $=i=>document.getElementById(i);
 const espera=ms=>new Promise(r=>setTimeout(r,ms));
 let R;try{R=new T.WebGLRenderer({canvas:$('c'),antialias:true})}catch{document.getElementById('erro3d').hidden=false;throw new Error('sem WebGL')}
 R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;

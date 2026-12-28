@@ -4,7 +4,8 @@ import { COR, GRUPO, CASA, CASAS, FOTOS, CARTAS, BONECOS } from './dados.js';
 import { pintaCarta, revela } from './cartas.js';
 import { temArte, alturaArte, desenha } from './desenhos.js';
 import { novoJogo, age, robo, daVez, duracao, noLugarDeGente, mesmoTime, grupoCheio, aluguel, tabela, patrimonio, podeConstruir, maxObra, podeVenderCasa, podeHipotecar, resgate, temCasa, xpDoNivel, nivel, RODADAS, FIANCA } from './regras.js';
-const VERSAO = 'v1.10.0', $ = i => document.getElementById(i), calmo = matchMedia('(prefers-reduced-motion:reduce)').matches, dorme = ms => new Promise(r => setTimeout(r, ms));
+const VERSAO = 'v1.11.0', $ = i => document.getElementById(i), dorme = ms => new Promise(r => setTimeout(r, ms));
+let calmo = document.documentElement.classList.contains('calmo');
 document.querySelectorAll('.versao').forEach(e => e.textContent = VERSAO);
 const mil = v => v.toLocaleString('pt-BR') + ' mil', din = v => '$\u00a0' + Math.round(v * 1000).toLocaleString('pt-BR');
 const el = (t, x, c) => { const e = document.createElement(t); if (x != null) e.textContent = x; if (c) e.className = c; return e; }, bt = (x, f, c) => { const b = el('button', x, c); b.type = 'button'; b.onclick = f; return b; };
@@ -116,7 +117,7 @@ async function roda() {
     if (ev && !document.hidden && fila.length < 6) for (const e of ev) { await anima(e, s, velho); if (S !== s) break; } else C.casasNaCena().forEach((c, j) => { if (c !== s.jogo.jog[j].casa && !s.jogo.jog[j].falido) C.leva(j, s.jogo.jog[j].casa); });
     if (S !== s) continue; // saiu da partida no meio da animação
     grana = s.jogo.jog.map(p => p.grana); antes = []; saldo = []; C.titulos(s.jogo.tit, cores(s), s.lug.map(l => l.enf?.includes('hotel'))); fim(); } }
-  catch (x) { console.error(x); erro('A internet falhou ao carregar a mesa. Feche e abra o jogo.'); } finally { animando = false; if (S?.jogo) pinta(); }
+  catch (x) { console.error(x); if (S?.jogo) erro('A internet falhou ao carregar a mesa. Feche e abra o jogo.'); /* quem saiu no meio da animação não vê aviso */ } finally { animando = false; if (S?.jogo) pinta(); }
 }
 async function monta(s) {
   $('bVou').textContent = 'Montando o tabuleiro…'; const c = cores(s); C.noite(enfs().includes('noite') && nivel(eu?.xp || 0) >= 40); await C.monta(s.jogo.jog.map((p, i) => ({ k: p.boneco, casa: p.casa, cor: c[i], enf: s.lug[i].enf, falido: p.falido }))); if (S !== s) return; if (F.open) fecha();
@@ -145,7 +146,9 @@ async function anima(e, s) {
     case 'solto': avisa(`${verbo(e.j, 'saiu', 'saiu')} da Detenção`); await dorme(400); break;
     case 'recusou': avisa(`${verbo(e.j, 'recusou', 'recusou')} a proposta`); await dorme(400); break;
     case 'trocou': C.toca([392, 494, 587], { d: .25 }); avisa(`${nome(e.de)} e ${e.para === meu() ? 'você' : nome(e.para)} fecharam negócio`); await dorme(900); break;
-    case 'faliu': C.toca([196, 147, 110], { d: .6 }); avisa(`${verbo(e.j, 'faliu', 'faliu')} e saiu da partida`, 3000); await C.some(e.j); await dorme(700); break;
+    case 'faliu': C.toca([196, 147, 110], { d: .6 }); avisa(`${verbo(e.j, 'faliu', 'faliu')} e saiu da partida`, 3000); await C.some(e.j); await dorme(700);
+      if (e.j === meu() && !s.jogo.fim) folha('faliu', 'Você faliu', el('p', treino ? 'Os robôs continuam a partida. Você pode assistir ou começar outra.' : 'Seu XP desta partida já está garantido, mesmo se você sair agora.'), acoesDe(bt(treino ? 'Sair do treino' : 'Sair e manter o XP', () => { fecha(); manda({ t: 'sair' }); }, 'ir'), bt('Assistir até o fim', fecha)));
+      break;
     case 'vez': C.guardaDados(); $('carta').hidden = true; C.setFoco(e.j); if (e.j === meu()) { C.toca([523, 784], { d: .18 }); navigator.vibrate?.(40); } break;
     case 'denovo': avisa('Dados iguais: ' + verbo(e.j, 'joga', 'joga') + ' de novo'); break;
   }
@@ -291,7 +294,9 @@ function regras() {
 $('bRegras').onclick = regras;
 function qualidade() {
   const d = el('div', null, 'obra'), at = C.qualidade(); [[2, 'Alta', 'Tudo se mexe: mar, carros e gente, com sombras'], [1, 'Média', 'Mar e carros se mexem; as pessoas ficam paradas'], [0, 'Baixa', 'A mais leve: tudo parado e sem casinhas']].forEach(([q, n, t]) => { const b = bt('', () => { memo.poe('qualidade', q); C.setQualidade(q, true); qualidade(); }); b.setAttribute('aria-pressed', q === at); b.append(el('b', n), el('span', q === at ? '✓ em uso' : ''), el('small', t)); d.append(b); });
-  folha('qualidade', 'Qualidade do jogo', el('p', 'Se o jogo travar ou o celular esquentar, escolha uma mais baixa. Fica salvo neste aparelho.'), d, acoesDe(bt('Fechar', fecha)));
+  const l = el('label', null, 'opc'), x = el('input'); x.type = 'checkbox'; x.checked = calmo; x.onchange = () => { calmo = x.checked; memo.poe('calmo', calmo); C.setCalmo(calmo); document.documentElement.classList.toggle('calmo', calmo); };
+  l.append(x, el('span', 'Reduzir movimento'), el('small', 'pulos e viradas curtos'));
+  folha('qualidade', 'Qualidade do jogo', el('p', 'Se o jogo travar ou o celular esquentar, escolha uma mais baixa. Fica salvo neste aparelho.'), d, l, acoesDe(bt('Fechar', fecha)));
 }
 for (const b of document.querySelectorAll('.bQualidade')) b.onclick = qualidade;
 function album() { const n = nivel(eu.xp), d = el('div', null, 'album'), ligados = enfs(); d.append(...BONECOS.map(b => { const x = bt('', () => folha('boneco', b.n, Object.assign(new Image(), { src: `/m/t_${b.k}.webp`, alt: '', height: 120, style: 'display:block;margin:auto' }), el('p', b.d), ...(HISTORIA[b.k] ? [el('h3', b.k === 'ze' ? 'Lenda do Rio Sergipe' : 'A história'), el('p', HISTORIA[b.k])] : []), ...(b.nv > n ? [el('h3', `Libera no nível ${b.nv}`)] : []), acoesDe(bt('Voltar', album))), b.nv > n ? 'preso' : ''), m = new Image(); m.src = `/m/t_${b.k}.webp`; m.alt = ''; x.append(m, el('span', b.n)); if (b.nv > n) x.append(el('small', 'Nível ' + b.nv)); return x; }));
