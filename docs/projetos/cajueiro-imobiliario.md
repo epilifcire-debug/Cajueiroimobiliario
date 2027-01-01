@@ -139,6 +139,7 @@ Revisão de menu e botões com o guia da skill de jogos (`menu-e-botoes.md`). Mo
 - Letras de no mínimo 12 px nos níveis dos bonecos.
 
 - 28/12/2026, 1.11.0: quem fale vê na hora "Sair e manter o XP" ou "Assistir até o fim"; "Reduzir movimento" em Mais > Qualidade do jogo; sair no meio de uma animação não mostra mais o aviso falso de internet. Primeira abertura medida: 4,9 MB na Alta, 3,7 na Média e 3,6 na Baixa (limite do guia: 5 MB).
+- 01/01/2027, 1.11.1: no código de 6 números, as próprias bolinhas viram o V (antes um desenho separado aparecia por cima). Só `estilo.css` e `app.js`.
 
 ## Futuras atualizações possíveis (nada feito; só começar quando o Eric pedir)
 Pedidas pelo Eric:

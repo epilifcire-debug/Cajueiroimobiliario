@@ -4,7 +4,7 @@ import { COR, GRUPO, CASA, CASAS, FOTOS, CARTAS, BONECOS } from './dados.js';
 import { pintaCarta, revela } from './cartas.js';
 import { temArte, alturaArte, desenha } from './desenhos.js';
 import { novoJogo, age, robo, daVez, duracao, noLugarDeGente, mesmoTime, grupoCheio, aluguel, tabela, patrimonio, podeConstruir, maxObra, podeVenderCasa, podeHipotecar, resgate, temCasa, xpDoNivel, nivel, RODADAS, FIANCA } from './regras.js';
-const VERSAO = 'v1.11.0', $ = i => document.getElementById(i), dorme = ms => new Promise(r => setTimeout(r, ms));
+const VERSAO = 'v1.11.1', $ = i => document.getElementById(i), dorme = ms => new Promise(r => setTimeout(r, ms));
 let calmo = document.documentElement.classList.contains('calmo');
 document.querySelectorAll('.versao').forEach(e => e.textContent = VERSAO);
 const mil = v => v.toLocaleString('pt-BR') + ' mil', din = v => '$\u00a0' + Math.round(v * 1000).toLocaleString('pt-BR');
@@ -41,12 +41,12 @@ form('vPedir', async () => { await chama('/api/senha/pedir', { login: $('pLogin'
 form('vNova', async () => { if ($('nSenha').value !== $('nConf').value) throw new Error('As duas senhas precisam ser iguais'); recebeSessao(await chama('/api/senha/trocar', { trocar: bilhete, senha: $('nSenha').value })); });
 $('bReenviar').onclick = async () => { try { await chama('/api/senha/pedir', { login: $('pLogin').value }); $('msgLogin').textContent = 'Pedido feito. Se a conta tiver e-mail, um código novo está a caminho.'; } catch (x) { $('msgLogin').textContent = x.message; } };
 function otp() { // seis caixas com um campo de verdade por cima: colar e preenchimento automático funcionam
-  const o = $('otp'), i = el('input', null, 'otp-input'), VISTO = [[-34, 2], [-22, 13], [-10, 24], [6, 9], [22, -6], [38, -22]], L = innerWidth <= 360 ? 46 : 52; Object.assign(i, { inputMode: 'numeric', autocomplete: 'one-time-code', maxLength: 6, ariaLabel: 'Código de 6 números' });
-  const cx = VISTO.map(([x, y], k) => { const c = el('div', null, 'otp-caixa'); c.ariaHidden = 'true'; c.style.cssText = `--i:${k};--dx:${x - (k - 2.5) * L}px;--dy:${y}px`; return c; }), est = e => o.className = 'otp otp--' + e;
-  o.replaceChildren(i, ...cx); o.insertAdjacentHTML('beforeend', '<svg class="otp-visto" viewBox="0 0 92 64" aria-hidden="true"><path d="M12 34 L36 56 L84 10"/></svg>'); o.className = 'otp otp--entrada otp--digitando'; setTimeout(() => o.classList.remove('otp--entrada'), 800);
+  const o = $('otp'), i = el('input', null, 'otp-input'); Object.assign(i, { inputMode: 'numeric', autocomplete: 'one-time-code', maxLength: 6, ariaLabel: 'Código de 6 números' });
+  const cx = [0, 1, 2, 3, 4, 5].map(k => { const c = el('div', null, 'otp-caixa'); c.ariaHidden = 'true'; c.style.cssText = `--i:${k}`; return c; }), est = e => o.className = 'otp otp--' + e;
+  o.replaceChildren(i, ...cx); o.className = 'otp otp--entrada otp--digitando'; setTimeout(() => o.classList.remove('otp--entrada'), 800);
   const pinta = () => cx.forEach((c, k) => { c.classList.toggle('ativa', k === Math.min(i.value.length, 5)); if (c.textContent !== (i.value[k] || '')) c.replaceChildren(...(i.value[k] ? [el('span', i.value[k], 'otp-digito')] : [])); }); pinta();
   i.oninput = async () => { i.value = i.value.replace(/\D/g, '').slice(0, 6); est('digitando'); pinta(); if (i.value.length < 6) return; i.disabled = true; est('conferindo'); $('msgLogin').textContent = '';
-    try { bilhete = (await chama('/api/senha/verificar', { login: $('pLogin').value, codigo: i.value })).trocar; est('ok'); await dorme(calmo ? 0 : 1650); vista('vNova'); } catch (x) { est('erro'); $('msgLogin').textContent = x.message; await dorme(500); i.disabled = false; i.value = ''; pinta(); i.focus(); } };
+    try { bilhete = (await chama('/api/senha/verificar', { login: $('pLogin').value, codigo: i.value })).trocar; est('ok'); await dorme(calmo ? 0 : 1850); vista('vNova'); } catch (x) { est('erro'); $('msgLogin').textContent = x.message; await dorme(500); i.disabled = false; i.value = ''; pinta(); i.focus(); } };
 }
 chama('/api/config').then(({ googleClientId: id }) => { if (!id) return; const s = el('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true; s.onload = () => { google.accounts.id.initialize({ client_id: id, callback: async ({ credential }) => { try { await recebeSessao(await chama('/api/google', { credential })); } catch (x) { $('msgLogin').textContent = x.message; } } }); google.accounts.id.renderButton($('gBtn'), { theme: 'filled_black', size: 'large', shape: 'pill', text: 'continue_with', locale: 'pt-BR', width: 280 }); $('gBtn').hidden = false; }; document.head.append(s); }).catch(() => {});
 function sairConta() { memo.poe('sessao', null); token = eu = null; const w = ws; ws = null; w?.close(4000); for (const x of VISTAS) $(x).hidden = x !== 'vEscolhe'; mostra('entrada'); }
